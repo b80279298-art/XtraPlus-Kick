@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/playerBackground"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/slidingLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <com.github.andreyasadchy.xtra.ui.view.PlayerLayout
+            android:id="@+id/playerLayout"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@android:color/black"
+            android:clipChildren="true"
+            android:clipToPadding="true">
+
+            <androidx.media3.ui.AspectRatioFrameLayout
+                android:id="@+id/aspectRatioFrameLayout"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center">
+
+                <SurfaceView
+                    android:id="@+id/playerSurface"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <SurfaceView
+                    android:id="@+id/secondaryPlayerSurface"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
+
+                <View
+                    android:id="@+id/adHideOverlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@android:color/black"
+                    android:visibility="gone" />
+
+            </androidx.media3.ui.AspectRatioFrameLayout>
+
+            <!-- Google Cast (mobile UI only): over the stopped local video while it plays on a Cast device -->
+            <FrameLayout
+                android:id="@+id/castOverlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@android:color/black"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/castOverlayImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:alpha="0.35"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop" />
+
+                <!-- hidden while the controls are shown (PlayerFragment.onTvControllerVisibility) -->
+                <TextView
+                    android:id="@+id/castOverlayText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="16dp"
+                    android:shadowColor="#E6000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="8"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    app:drawableStartCompat="@drawable/baseline_cast_black_24"
+                    app:drawableTint="@android:color/white" />
+
+            </FrameLayout>
+
+            <androidx.media3.ui.SubtitleView
+                android:id="@+id/subtitleView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/bufferingIndicator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:indeterminate="true"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/zoomBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/tv_badge_background"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:textColor="@android:color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextClock
+                android:id="@+id/tvAlwaysClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                android:shadowColor="#E6000000"
+                android:shadowDy="2"
+                android:shadowRadius="8"
+                android:textColor="@android:color/white"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/playerControls"
+                layout="@layout/player_layout" />
+
+            <com.github.andreyasadchy.xtra.ui.view.PlayerDragView
+                android:id="@+id/dragView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:defaultFocusHighlightEnabled="false"
+                android:focusable="true"
+                tools:ignore="UnusedAttribute" />
+
+        </com.github.andreyasadchy.xtra.ui.view.PlayerLayout>
+
+        <com.github.andreyasadchy.xtra.ui.view.ChatLayout
+            android:id="@+id/chatLayout"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="?android:colorBackground">
+
+            <LinearLayout
+                android:id="@+id/chatLinearLayout"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:id="@+id/chatFragmentContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/watchVideo"
+                    style="?attr/elevatedButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="3dp"
+                    android:text="@string/watch_video"
+                    android:textAllCaps="true"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <View
+                android:id="@+id/chatTouchView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+        </com.github.andreyasadchy.xtra.ui.view.ChatLayout>
+
+    </FrameLayout>
+</LinearLayout>
