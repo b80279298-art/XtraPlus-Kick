@@ -1,0 +1,527 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:AppUpdateParser.kt$!parsed.isHttps || parsed.host != "api.github.com" || parsed.port != 443 || parsed.username.isNotEmpty() || parsed.password.isNotEmpty() || path.take(4) != OFFICIAL_FEED_PATH</ID>
+    <ID>ComplexCondition:AutoCompleteAdapter.kt$AutoCompleteAdapter.Companion$i &gt; 1 &amp;&amp; j &gt; 1 &amp;&amp; a[i - 1] == b[j - 2] &amp;&amp; a[i - 2] == b[j - 1]</ID>
+    <ID>ComplexCondition:BaseNetworkFragment.kt$BaseNetworkFragment$enableNetworkCheck &amp;&amp; gateFirstInitializationOnKickValidation &amp;&amp; !hasAppliedKickValidationGate &amp;&amp; lastIsOnlineState</ID>
+    <ID>ComplexCondition:BookmarksAdapter.kt$BookmarksAdapter.PagingViewHolder$item.type?.lowercase() == "archive" &amp;&amp; userType != null &amp;&amp; item.createdAt != null &amp;&amp; context.prefs().getBoolean(AppConstants.UI_BOOKMARK_TIME_LEFT, true) &amp;&amp; !ignore</ID>
+    <ID>ComplexCondition:BookmarksFragment.kt$BookmarksFragment$it != null &amp;&amp; it != "done" &amp;&amp; requireContext().prefs().getBoolean(AppConstants.ENABLE_INTEGRITY, false) &amp;&amp; requireContext().prefs().getBoolean(AppConstants.USE_WEBVIEW_INTEGRITY, true)</ID>
+    <ID>ComplexCondition:BookmarksViewModel.kt$BookmarksViewModel$bookmark.userId != video.channelId || bookmark.userLogin != video.channelLogin || bookmark.userName != video.channelName || bookmark.title != video.title || bookmark.createdAt != video.uploadDate || bookmark.type != video.type || bookmark.duration != video.duration</ID>
+    <ID>ComplexCondition:ChannelPagerFragment.kt$ChannelPagerFragment$it != null &amp;&amp; it != "done" &amp;&amp; requireContext().prefs().getBoolean(AppConstants.ENABLE_INTEGRITY, false) &amp;&amp; requireContext().prefs().getBoolean(AppConstants.USE_WEBVIEW_INTEGRITY, true)</ID>
+    <ID>ComplexCondition:ChatAdapter.kt$ChatAdapter$enableTimestamps == settings.enableTimestamps &amp;&amp; timestampFormat == settings.timestampFormat &amp;&amp; firstMsgVisibility == settings.firstMsgVisibility &amp;&amp; useRandomColors == settings.useRandomColors &amp;&amp; useReadableColors == settings.useReadableColors &amp;&amp; useBoldNames == settings.useBoldNames &amp;&amp; showNamePaints == settings.showNamePaints &amp;&amp; showStvBadges == settings.showStvBadges &amp;&amp; showKickBadges == settings.showKickBadges &amp;&amp; showPersonalEmotes == settings.showPersonalEmotes &amp;&amp; enableAlternatingLineShadows == settings.enableAlternatingLineShadows &amp;&amp; alternatingLineShadowStrength == settings.alternatingLineShadowStrength &amp;&amp; showSystemMessageEmotes == settings.showSystemMessageEmotes &amp;&amp; imageLibrary == settings.imageLibrary &amp;&amp; messageTextSize == settings.messageTextSize &amp;&amp; emoteSize == settings.emoteSize &amp;&amp; badgeSize == settings.badgeSize &amp;&amp; emoteQuality == settings.emoteQuality &amp;&amp; animateGifs == settings.animateGifs &amp;&amp; animatedEmoteFps == settings.animatedEmoteFps &amp;&amp; enableOverlayEmotes == settings.enableOverlayEmotes</ID>
+    <ID>ComplexCondition:ChatAdapter.kt$ChatAdapter.ViewHolder$message.isReply &amp;&amp; message.id == null &amp;&amp; position != RecyclerView.NO_POSITION &amp;&amp; position + 1 &lt; currentList.size</ID>
+    <ID>ComplexCondition:ChatAdapterUtils.kt$ChatAdapterUtils$!wasMentioned &amp;&amp; !loggedInUser.isNullOrBlank() &amp;&amp; value.contains(loggedInUser, true) &amp;&amp; chatMessage.userId != null &amp;&amp; chatMessage.userLogin != loggedInUser</ID>
+    <ID>ComplexCondition:ChatAdapterUtils.kt$ChatAdapterUtils$(showStvBadges || showNamePaints || showPersonalEmotes) &amp;&amp; !chatMessage.userId.isNullOrBlank()</ID>
+    <ID>ComplexCondition:ChatAdapterUtils.kt$ChatAdapterUtils$(value.startsWith("http://", true) || value.startsWith("https://", true) || (value.length &gt; 3 &amp;&amp; value.contains('.'))) &amp;&amp; Patterns.WEB_URL.matcher(value).matches()</ID>
+    <ID>ComplexCondition:ChatFragment.kt$ChatFragment$ChatAdapterUtils.hasUserIdentity(tappedMessage) &amp;&amp; !isChatTouched &amp;&amp; now - lastMessageDialogOpenedAt &gt;= 400L &amp;&amp; this@ChatFragment.childFragmentManager.findFragmentByTag("messageDialog") == null &amp;&amp; this@ChatFragment.childFragmentManager.findFragmentByTag("replyDialog") == null</ID>
+    <ID>ComplexCondition:ChatFragment.kt$ChatFragment$_binding === binding &amp;&amp; this.adapter === adapter &amp;&amp; !isChatTouched &amp;&amp; !programmaticTailScroll</ID>
+    <ID>ComplexCondition:ChatFragment.kt$ChatFragment$activeSelectedMessage === selectedMessage || (activeSelectedMessage?.id != null &amp;&amp; activeSelectedMessage.id == selectedMessage.id) || (activeThreadParentId != null &amp;&amp; activeThreadParentId == selectedMessage.reply?.threadParentId)</ID>
+    <ID>ComplexCondition:ChatFragment.kt$ChatFragment$isLive &amp;&amp; !isLiveRewound &amp;&amp; !currentLoggedIn &amp;&amp; isChatBarVisible</ID>
+    <ID>ComplexCondition:ChatFragment.kt$ChatFragment$isLive || (args.getString(KEY_VIDEO_ID) != null &amp;&amp; args.getInt(KEY_START_TIME) != -1) || chatUrl != null || kickReplayFallback</ID>
+    <ID>ComplexCondition:ChatFragment.kt$ChatFragment$it != null &amp;&amp; it != "done" &amp;&amp; requireContext().prefs().getBoolean(AppConstants.ENABLE_INTEGRITY, false) &amp;&amp; requireContext().prefs().getBoolean(AppConstants.USE_WEBVIEW_INTEGRITY, true)</ID>
+    <ID>ComplexCondition:ChatFragment.kt$ChatFragment$token.isEmpty() || (token[0] != ':' &amp;&amp; token[0] != '@' &amp;&amp; token[0] != '/')</ID>
+    <ID>ComplexCondition:ChatFragment.kt$ChatFragment.&lt;no name provided&gt;$(!roomModeBadgeText.isNullOrBlank() &amp;&amp; chatModeText.isGone) || (delayBadgeActive &amp;&amp; chatDelayText.isGone)</ID>
+    <ID>ComplexCondition:ChatPinnedGiftUiHelper.kt$NonScrollingLinkMovementMethod$rawX &lt; widget.totalPaddingLeft || rawX &gt; widget.width - widget.totalPaddingRight || rawY &lt; widget.totalPaddingTop || rawY &gt; widget.height - widget.totalPaddingBottom</ID>
+    <ID>ComplexCondition:ChatReplayManagerLocal.kt$ChatReplayManagerLocal$started &amp;&amp; isActive &amp;&amp; messages.isNotEmpty() &amp;&amp; lastCheckedPosition != position</ID>
+    <ID>ComplexCondition:ChatReplayManagerLocal.kt$ChatReplayManagerLocal$started &amp;&amp; isActive &amp;&amp; messages.isNotEmpty() &amp;&amp; playbackSpeed != speed</ID>
+    <ID>ComplexCondition:ChatViewModel.kt$ChatViewModel$!channelId.isNullOrBlank() &amp;&amp; !channelLogin.isNullOrBlank() &amp;&amp; getCurrentPosition != null &amp;&amp; (seekPosition != null || kickChatJob?.isActive != true)</ID>
+    <ID>ComplexCondition:ChatViewModel.kt$ChatViewModel$!fileStartTimeFound &amp;&amp; (fallbackStartTimeSeconds == null || fallbackStartTimeSeconds &lt;= 0) &amp;&amp; startTimeMs == 0L</ID>
+    <ID>ComplexCondition:ChatViewModel.kt$ChatViewModel$(showNamePaints || showStvBadges || showPersonalEmotes || stvLiveUpdates) &amp;&amp; !channelId.isNullOrBlank()</ID>
+    <ID>ComplexCondition:ChatViewModel.kt$ChatViewModel$channelLogin != null &amp;&amp; autoReconnect &amp;&amp; !kickLivePollingFallbackActive &amp;&amp; chatReadJob?.isActive != true</ID>
+    <ID>ComplexCondition:ChatViewModel.kt$ChatViewModel$revision == channelStvEmoteRevision &amp;&amp; (refreshed.first != null || refreshed.second.isNotEmpty()) &amp;&amp; (cached == null || cached.first != refreshed.first || !sameStvEmotes(cached.second, refreshed.second))</ID>
+    <ID>ComplexCondition:ChatViewModel.kt$ChatViewModel$seekPosition != null &amp;&amp; kickChatJob?.isActive == true &amp;&amp; kickReplayLastPlaybackPositionMs == seekPosition &amp;&amp; !forceNewSession</ID>
+    <ID>ComplexCondition:ChatViewModel.kt$ChatViewModel$stvUserId.isNotBlank() &amp;&amp; !channelId.isNullOrBlank() &amp;&amp; (self &amp;&amp; !sessionId.isNullOrBlank() || !self) &amp;&amp; stvLastPresenceUpdate?.let { (System.currentTimeMillis() - it) &gt; 10000 } != false</ID>
+    <ID>ComplexCondition:ChatViewModel.kt$ChatViewModel.KickCentrifugoChatListener$!isHostResolutionFailure &amp;&amp; !isTransientGatewayFailure &amp;&amp; !isTransportError &amp;&amp; shouldEmitDisconnect</ID>
+    <ID>ComplexCondition:ChatViewModel.kt$ChatViewModel.KickCentrifugoChatListener$msg.message.isNullOrBlank() &amp;&amp; msg.systemMsg.isNullOrBlank() &amp;&amp; msg.msgId == null &amp;&amp; msg.kicksDonation == null &amp;&amp; msg.giftedSubInfo == null</ID>
+    <ID>ComplexCondition:DownloadDialog.kt$DownloadDialog$it != null &amp;&amp; it != "done" &amp;&amp; requireContext().prefs().getBoolean(AppConstants.ENABLE_INTEGRITY, false) &amp;&amp; requireContext().prefs().getBoolean(AppConstants.USE_WEBVIEW_INTEGRITY, true)</ID>
+    <ID>ComplexCondition:DownloadDialog.kt$DownloadDialog.&lt;no name provided&gt;$text.getOrNull(0)?.isDigit() == true &amp;&amp; text.getOrNull(1)?.isDigit() == true &amp;&amp; text.getOrNull(2).let { it == null || it == ':' }</ID>
+    <ID>ComplexCondition:DownloadStorage.kt$DownloadStorage$type == "application/x-mpegurl" || type == "application/vnd.apple.mpegurl" || type == "audio/mpegurl" || type == "audio/x-mpegurl"</ID>
+    <ID>ComplexCondition:DownloadsAdapter.kt$DownloadsAdapter.PagingViewHolder$!item.live &amp;&amp; item.downloadChat &amp;&amp; item.progress &gt;= item.maxProgress &amp;&amp; item.chatProgress &lt; item.maxChatProgress</ID>
+    <ID>ComplexCondition:DownloadsAdapter.kt$DownloadsAdapter.PagingViewHolder$item.downloadChat &amp;&amp; item.status == OfflineVideo.STATUS_DOWNLOADING &amp;&amp; !item.live &amp;&amp; item.progress &lt; item.maxProgress</ID>
+    <ID>ComplexCondition:DownloadsAdapter.kt$DownloadsAdapter.PagingViewHolder$item.status == OfflineVideo.STATUS_DOWNLOADING || item.status == OfflineVideo.STATUS_BLOCKED || item.status == OfflineVideo.STATUS_QUEUED || item.status == OfflineVideo.STATUS_QUEUED_WIFI || item.status == OfflineVideo.STATUS_WAITING_FOR_STREAM</ID>
+    <ID>ComplexCondition:DownloadsViewModel.kt$DownloadsViewModel$!intact &amp;&amp; !fresh.live &amp;&amp; hlsSource != null &amp;&amp; (fresh.playlistToFile || !hlsSource)</ID>
+    <ID>ComplexCondition:DownloadsViewModel.kt$DownloadsViewModel$video.status == OfflineVideo.STATUS_DOWNLOADING || video.status == OfflineVideo.STATUS_BLOCKED || video.status == OfflineVideo.STATUS_QUEUED || video.status == OfflineVideo.STATUS_QUEUED_WIFI || video.status == OfflineVideo.STATUS_CONVERTING || video.status == OfflineVideo.STATUS_MOVING</ID>
+    <ID>ComplexCondition:DownloadsViewModel.kt$DownloadsViewModel$video.status == OfflineVideo.STATUS_DOWNLOADING || video.status == OfflineVideo.STATUS_BLOCKED || video.status == OfflineVideo.STATUS_QUEUED || video.status == OfflineVideo.STATUS_QUEUED_WIFI || video.status == OfflineVideo.STATUS_WAITING_FOR_STREAM</ID>
+    <ID>ComplexCondition:DualStackSocketConnector.kt$DualStackSocketConnector$address.isLoopbackAddress || address.isLinkLocalAddress || address.isSiteLocalAddress || address.isMulticastAddress</ID>
+    <ID>ComplexCondition:DualStackSocketConnector.kt$DualStackSocketConnector$bytes[0] == 0x20.toByte() &amp;&amp; bytes[1] == 0x01.toByte() &amp;&amp; bytes[2] == 0x00.toByte() &amp;&amp; bytes[3] == 0x02.toByte()</ID>
+    <ID>ComplexCondition:DualStackSocketConnector.kt$DualStackSocketConnector$bytes[0] == 0x20.toByte() &amp;&amp; bytes[1] == 0x01.toByte() &amp;&amp; bytes[2] == 0x0d.toByte() &amp;&amp; bytes[3] == 0xb8.toByte()</ID>
+    <ID>ComplexCondition:EmoteImageLoader.kt$EmoteImageLoader$previous?.primary == primary &amp;&amp; previous.fallback == fallback &amp;&amp; (!previous.failed || previous.generation == cacheGeneration || primary in pendingWarming)</ID>
+    <ID>ComplexCondition:FollowedLiveStreamsRepository.kt$FollowedLiveStreamsRepository$(!forceRefresh || observedGeneration != loadGeneration) &amp;&amp; (!allowPerChannelFallback || lastLoadAllowedFallback)</ID>
+    <ID>ComplexCondition:FollowedStreamsViewModel.kt$FollowedStreamsViewModel$game != null &amp;&amp; (game.contains(q) || (qClean.isNotEmpty() &amp;&amp; game.replace(" ", "").replace("_", "").replace("-", "").contains(qClean)))</ID>
+    <ID>ComplexCondition:FollowedStreamsViewModel.kt$FollowedStreamsViewModel$title != null &amp;&amp; (title.contains(q) || (qClean.isNotEmpty() &amp;&amp; title.replace(" ", "").replace("_", "").replace("-", "").contains(qClean)))</ID>
+    <ID>ComplexCondition:GameStreamsDataSource.kt$GameStreamsDataSource$languageCodes.isNotEmpty() &amp;&amp; !resolvedGameId.isNullOrBlank() &amp;&amp; gqlSort != "VIEWER_COUNT_ASC" &amp;&amp; gqlSort != "RECENT"</ID>
+    <ID>ComplexCondition:IvsPlayerFragment.kt$IvsPlayerFragment$ivsPlayer.isAutoQualityMode &amp;&amp; isDownscaled &amp;&amp; targetQuality != null &amp;&amp; !backgroundSaverApplied &amp;&amp; !isQualityLockEnabled()</ID>
+    <ID>ComplexCondition:IvsPlayerFragment.kt$IvsPlayerFragment$player != null &amp;&amp; viewModel.quality != null &amp;&amp; viewModel.quality != AUTO_QUALITY &amp;&amp; viewModel.quality != CHAT_ONLY_QUALITY &amp;&amp; !backgroundSaverApplied</ID>
+    <ID>ComplexCondition:IvsPlayerFragment.kt$IvsPlayerFragment$videoType == STREAM &amp;&amp; !isLiveRewoundSafe() &amp;&amp; (pos &lt;= 0L || rawBufferMs &gt; 60_000L)</ID>
+    <ID>ComplexCondition:IvsPlayerFragment.kt$IvsPlayerFragment.&lt;no name provided&gt;.&lt;no name provided&gt;$(state == Player.State.READY || state == Player.State.ENDED) &amp;&amp; playbackService?.isPlaybackRequested() == false &amp;&amp; lastPausedTimestampMs == 0L</ID>
+    <ID>ComplexCondition:IvsPlayerFragment.kt$IvsPlayerFragment.&lt;no name provided&gt;.&lt;no name provided&gt;$state == Player.State.ENDED &amp;&amp; videoType == STREAM &amp;&amp; !viewModel.isLiveRewound &amp;&amp; playbackService?.isPlaybackRequested() == true</ID>
+    <ID>ComplexCondition:IvsPlayerService.kt$IvsPlayerService$surfaceAttached || boundClients &gt; 0 || suspendedByFocusLoss || !playbackRequested || multiPovDelegate != null || isPaused</ID>
+    <ID>ComplexCondition:IvsPlayerService.kt$IvsPlayerService$title == lastNotifiedTitle &amp;&amp; channelName == lastNotifiedChannel &amp;&amp; isPlaying == lastNotifiedPlaying &amp;&amp; artworkUrl == lastNotifiedArtworkUrl</ID>
+    <ID>ComplexCondition:IvsPlayerService.kt$IvsPlayerService.&lt;no name provided&gt;$(state == Player.State.READY || (state == Player.State.IDLE &amp;&amp; backgroundPlaybackEnabled)) &amp;&amp; playbackRequested &amp;&amp; !isPaused &amp;&amp; !suspendedByFocusLoss</ID>
+    <ID>ComplexCondition:IvsPlayerService.kt$IvsPlayerService.&lt;no name provided&gt;$multiPovDelegate == null &amp;&amp; (state != Player.State.BUFFERING || !playbackRequested || isPaused || suspendedByFocusLoss)</ID>
+    <ID>ComplexCondition:KickApiHelper.kt$KickApiHelper$lang == "ar" || lang == "de" || lang == "es" || lang == "fr" || lang == "in" || lang == "it" || lang == "ja" || lang == "pt" || lang == "ru" || lang == "tr" || lang == "zh"</ID>
+    <ID>ComplexCondition:KickApiHelper.kt$KickApiHelper$seconds &lt; 10 &amp;&amp; (minutes != 0||hours != 0||days != 0)</ID>
+    <ID>ComplexCondition:KickFeatureParsingUtils.kt$KickFeatureParsingUtils$action == "deleted" || action == "removed" || action == "unpinned" || action == "cleared"</ID>
+    <ID>ComplexCondition:KickFeatureParsingUtils.kt$KickFeatureParsingUtils$message.isNullOrBlank() &amp;&amp; userLogin.isNullOrBlank() &amp;&amp; userName.isNullOrBlank() &amp;&amp; giftValue == null</ID>
+    <ID>ComplexCondition:KickFollowImportDialog.kt$KickFollowImportDialog$_binding == null || !waitingForManualLogin || importAttempted || importCompleted</ID>
+    <ID>ComplexCondition:KickFollowImportDialog.kt$KickFollowImportDialog$awaitingFollowingPage &amp;&amp; !waitingForManualLogin &amp;&amp; !importAttempted &amp;&amp; (KickFollowImportResolver.isKickHomeUrl(url) || KickFollowImportResolver.isKickLoginUrl(url))</ID>
+    <ID>ComplexCondition:KickFollowSnapshot.kt$KickFollowSnapshot$cursorValue != null &amp;&amp; cursorValue != JsonNull &amp;&amp; (cursorValue !is JsonPrimitive || (!cursorValue.isString &amp;&amp; cursorValue.content.toLongOrNull() == null))</ID>
+    <ID>ComplexCondition:KickLinkRouter.kt$KickLinkRouter$!slug.isNullOrBlank() &amp;&amp; !slug.equals("category", ignoreCase = true) &amp;&amp; !slug.equals("categories", ignoreCase = true) &amp;&amp; isValidIdentifier(slug)</ID>
+    <ID>ComplexCondition:KickOAuthCallbackActivity.kt$KickOAuthCallbackActivity$intent.action == Intent.ACTION_VIEW &amp;&amp; callback?.scheme == "https" &amp;&amp; callback.host in setOf("localhost", "127.0.0.1") &amp;&amp; callback.path?.startsWith("/callback") == true</ID>
+    <ID>ComplexCondition:KickPollPredictionUiHelper.kt$KickPollPredictionUiHelper$clickable &amp;&amp; channelLogin != null &amp;&amp; poll.status == "ACTIVE" &amp;&amp; poll.hasVoted != true &amp;&amp; choice.id != null</ID>
+    <ID>ComplexCondition:KickPollPredictionUiHelper.kt$KickPollPredictionUiHelper$clickable &amp;&amp; channelLogin != null &amp;&amp; prediction.status == "ACTIVE" &amp;&amp; outcome.id != null &amp;&amp; (selectedOutcomeId == null || selectedOutcomeId == outcome.id)</ID>
+    <ID>ComplexCondition:KickRepository.kt$KickRepository$!currentUrl.isNullOrBlank() &amp;&amp; visitedPageUrls.add(currentUrl) &amp;&amp; pageCount &lt; maxPages &amp;&amp; collected.size &lt; limit</ID>
+    <ID>ComplexCondition:KickRepository.kt$KickRepository$(follow &amp;&amp; isAlreadyFollowing) || (!follow &amp;&amp; isNotFollowing)</ID>
+    <ID>ComplexCondition:KickRepository.kt$KickRepository$roomState.emote == null &amp;&amp; roomState.followers == null &amp;&amp; roomState.unique == null &amp;&amp; roomState.slow == null &amp;&amp; roomState.subs == null</ID>
+    <ID>ComplexCondition:KickRepository.kt$KickRepository$root !is JsonArray &amp;&amp; (root as? JsonObject)?.get("messages") !is JsonArray &amp;&amp; data !is JsonArray &amp;&amp; (data as? JsonObject)?.get("messages") !is JsonArray</ID>
+    <ID>ComplexCondition:KickRepository.kt$KickRepository.Companion$trimmed.isNotBlank() &amp;&amp; trimmed != "null" &amp;&amp; (trimmed.startsWith("http://") || trimmed.startsWith("https://"))</ID>
+    <ID>ComplexCondition:MainActivity.kt$MainActivity$it != null &amp;&amp; it != "done" &amp;&amp; prefs.getBoolean(AppConstants.ENABLE_INTEGRITY, false) &amp;&amp; prefs.getBoolean(AppConstants.USE_WEBVIEW_INTEGRITY, true)</ID>
+    <ID>ComplexCondition:MainActivity.kt$MainActivity$viewModel.isPlayerOpened &amp;&amp; fragment?.view != null &amp;&amp; fragment.secondViewIsHidden() &amp;&amp; !inPipMode &amp;&amp; prefs.getBoolean(AppConstants.PLAYER_PICTURE_IN_PICTURE, true)</ID>
+    <ID>ComplexCondition:MainViewModel.kt$MainViewModel$!resolvedUrl.substringBefore('?').endsWith(".mp4", ignoreCase = true) &amp;&amp; !url.substringBefore('?').contains("clips.kick.com", ignoreCase = true) &amp;&amp; vodOffsetMs != null &amp;&amp; durationMs != null &amp;&amp; durationMs &gt; 0</ID>
+    <ID>ComplexCondition:Media3ErrorUtils.kt$Media3ErrorUtils$message.contains("obsolete", ignoreCase = true) || message.contains("non-initialized", ignoreCase = true) || (message.contains("releaseOutputBuffer", ignoreCase = true) &amp;&amp; message.contains("Released state", ignoreCase = true))</ID>
+    <ID>ComplexCondition:Media3Fragment.kt$Media3Fragment$!automaticQualityChangeInProgress &amp;&amp; ((!cellular &amp;&amp; prefs.getString(AppConstants.PLAYER_DEFAULTQUALITY, "saved") == "saved") || (cellular &amp;&amp; prefs.getString(AppConstants.PLAYER_DEFAULT_CELLULAR_QUALITY, "saved") == "saved"))</ID>
+    <ID>ComplexCondition:Media3Fragment.kt$Media3Fragment$bindingOrNull?.root !== expectedView || player !== expectedController || !isAdded || !viewLifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) || childFragmentManager.isStateSaved</ID>
+    <ID>ComplexCondition:Media3Fragment.kt$Media3Fragment.&lt;no name provided&gt;$bindingOrNull?.root !== expectedView || player !== expectedController || !isAdded || !viewLifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) || childFragmentManager.isStateSaved</ID>
+    <ID>ComplexCondition:Media3Fragment.kt$Media3Fragment.&lt;no name provided&gt;$controller != null &amp;&amp; controller.isConnected &amp;&amp; viewModel.quality != AUDIO_ONLY_QUALITY &amp;&amp; viewModel.quality != CHAT_ONLY_QUALITY</ID>
+    <ID>ComplexCondition:MessageClickedChatAdapter.kt$MessageClickedChatAdapter.ViewHolder$selectionStart == -1 &amp;&amp; selectionEnd == -1 &amp;&amp; chatMessage != selectedMessage &amp;&amp; ChatAdapterUtils.hasUserIdentity(chatMessage)</ID>
+    <ID>ComplexCondition:MessageClickedDialog.kt$MessageClickedDialog$it != null &amp;&amp; it != "done" &amp;&amp; requireContext().prefs().getBoolean(AppConstants.ENABLE_INTEGRITY, false) &amp;&amp; requireContext().prefs().getBoolean(AppConstants.USE_WEBVIEW_INTEGRITY, true)</ID>
+    <ID>ComplexCondition:MultiPovFragment.kt$MultiPovFragment$activeKey != null &amp;&amp; (q == viewModel.uiState.value.streamQuality || (q == MultiPovQuality.SOURCE &amp;&amp; activeKey.startsWith("1080")))</ID>
+    <ID>ComplexCondition:MultiPovFragment.kt$MultiPovFragment$chatLp == null || chatLp.width != width || chatLp.height != ViewGroup.LayoutParams.MATCH_PARENT || chatLp.gravity != Gravity.END</ID>
+    <ID>ComplexCondition:MultiPovFragment.kt$MultiPovFragment$videoLp == null || videoLp.width != ViewGroup.LayoutParams.MATCH_PARENT || videoLp.height != ViewGroup.LayoutParams.MATCH_PARENT || videoLp.gravity != Gravity.START || videoLp.marginEnd != margin</ID>
+    <ID>ComplexCondition:MultiPovFragment.kt$MultiPovFragment$videoLp?.height == videoH &amp;&amp; videoLp.marginEnd == 0 &amp;&amp; chatLp?.height == chatH &amp;&amp; chatLp.gravity == Gravity.BOTTOM &amp;&amp; overlayLp?.height == overlayH &amp;&amp; overlayLp.marginEnd == 0 &amp;&amp; (!showDivider || dividerLp?.topMargin == dividerTop) &amp;&amp; binding.chatFragmentContainer.isVisible == isChatOpen</ID>
+    <ID>ComplexCondition:MultiPovFragment.kt$MultiPovFragment$zoom != null &amp;&amp; !zoom.gestureActive &amp;&amp; zoom.isZoomed() &amp;&amp; event.actionMasked == MotionEvent.ACTION_POINTER_UP</ID>
+    <ID>ComplexCondition:MultiPovFragment.kt$MultiPovFragment.&lt;no name provided&gt;$e1 == null || !isMaximized || zoom?.gestureActive == true || zoom?.isZoomed() == true || chatDragActive</ID>
+    <ID>ComplexCondition:MultiPovFragment.kt$MultiPovFragment.&lt;no name provided&gt;$isPortrait &amp;&amp; abs(dx) &gt; 120 &amp;&amp; abs(dx) &gt; abs(dy) * 1.2f &amp;&amp; abs(velocityX) &gt; 400f</ID>
+    <ID>ComplexCondition:MultiPovViewModel.kt$MultiPovViewModel$lower.contains("playback.live-video.net") &amp;&amp; !lower.contains("/v1/playlist/") &amp;&amp; !hasToken &amp;&amp; !lower.contains('?')</ID>
+    <ID>ComplexCondition:MultiPovViewModel.kt$MultiPovViewModel$slot.resolvedUrl.isNullOrBlank() || (slot.loadState is MultiPovLoadState.Error &amp;&amp; !isTrustedKickPlaybackUrl(slot.resolvedUrl)) || offline</ID>
+    <ID>ComplexCondition:NamePaintImageSpan.kt$NamePaintImageSpan$width &lt;= 0 || height &lt;= 0 || drawableWidth &lt;= 0 || drawableHeight &lt;= 0</ID>
+    <ID>ComplexCondition:PlaybackService.kt$PlaybackService$responseCode == 403 || responseCode == 404 || Media3ErrorUtils.isBehindLiveWindowError(error) || (background &amp;&amp; Media3ErrorUtils.isObsoleteSurfaceError(error))</ID>
+    <ID>ComplexCondition:PlaybackService.kt$PlaybackService.&lt;no name provided&gt;$!background &amp;&amp; videoId == null &amp;&amp; offlineVideoId == null &amp;&amp; !Media3ErrorUtils.isBehindLiveWindowError(error)</ID>
+    <ID>ComplexCondition:PlaybackService.kt$PlaybackService.&lt;no name provided&gt;$error.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED || error.errorCodeName == "ERROR_CODE_DECODING_FAILED" || Media3ErrorUtils.isObsoleteSurfaceError(error) || error.cause is androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException || error.cause is android.media.MediaCodec.CodecException</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$!controllerHideOnTouch &amp;&amp; !controllerIsAnimating &amp;&amp; controllerAutoHide &amp;&amp; !binding.playerControls.progressBar.isPressed</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$!isAdded || _binding == null || isPortrait || prefs.getBoolean(AppConstants.CHAT_DISABLE, false)</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$!isInPictureInPictureMode &amp;&amp; Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.S &amp;&amp; canEnterPictureInPicture() &amp;&amp; prefs.getBoolean(AppConstants.PLAYER_PICTURE_IN_PICTURE, true)</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$!targetUrl.isNullOrBlank() &amp;&amp; (currentPlaybackUrl() == null || (targetUrl != currentPlaybackUrl() &amp;&amp; targetUrl != requireArguments().getString(KEY_URL)))</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$!videoId.isNullOrBlank() &amp;&amp; !requireArguments().getString(KEY_VIDEO_SOURCE).equals(AppConstants.KICK, true) &amp;&amp; (prefs.getBoolean(AppConstants.PLAYER_GAMESBUTTON, true) || prefs.getBoolean(AppConstants.PLAYER_MENU_GAMES, false))</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$(videoType == STREAM || videoType == VIDEO) &amp;&amp; viewModel.hasKickClipCapability() &amp;&amp; prefs.getBoolean(AppConstants.PLAYER_CLIP, true)</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$_binding != null &amp;&amp; controllerAutoHide &amp;&amp; controllerHideOnTouch &amp;&amp; !binding.playerControls.progressBar.isPressed</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$chatLp == null || chatLp.width != width || chatLp.height != ViewGroup.LayoutParams.MATCH_PARENT || chatLp.gravity != Gravity.END</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$it != null &amp;&amp; it != "done" &amp;&amp; requireContext().prefs().getBoolean(AppConstants.ENABLE_INTEGRITY, false) &amp;&amp; requireContext().prefs().getBoolean(AppConstants.USE_WEBVIEW_INTEGRITY, true)</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$mainAct != null &amp;&amp; !mainAct.hasUserLeaveHint &amp;&amp; !isResumed &amp;&amp; !isGenuinePip()</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$prefs.getBoolean(AppConstants.CHAT_DISABLE, false) || !prefs.getBoolean(AppConstants.CHAT_PUBSUB_ENABLED, true) || title.text.isNullOrBlank() || category.text.isNullOrBlank()</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$surface == null || !surface.isValid || surfaceView.width &lt;= 0 || surfaceView.height &lt;= 0</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$videoWidth &lt;= 0 || videoHeight &lt;= 0 || viewportWidth &lt;= 0 || viewportHeight &lt;= 0</ID>
+    <ID>ComplexCondition:PlayerFragment.kt$PlayerFragment$viewportWidth &lt;= 0 || viewportHeight &lt;= 0 || videoRight &lt;= videoLeft || videoBottom &lt;= videoTop</ID>
+    <ID>ComplexCondition:PlayerSettingsDialog.kt$PlayerSettingsDialog$(videoType == PlayerFragment.STREAM || videoType == PlayerFragment.VIDEO) &amp;&amp; !requireContext().prefs().getBoolean(AppConstants.CHAT_DISABLE, false) &amp;&amp; requireContext().prefs().getBoolean(AppConstants.PLAYER_MENU_RELOAD_EMOTES, true)</ID>
+    <ID>ComplexCondition:PlaylistUtils.kt$PlaylistUtils$!parsed.isAbsolute &amp;&amp; parsed.path == name &amp;&amp; parsed.rawQuery == null &amp;&amp; name != "." &amp;&amp; name != ".."</ID>
+    <ID>ComplexCondition:ReplyClickedChatAdapter.kt$ReplyClickedChatAdapter.ViewHolder$selectionStart == -1 &amp;&amp; selectionEnd == -1 &amp;&amp; chatMessage != selectedMessage &amp;&amp; ChatAdapterUtils.hasUserIdentity(chatMessage)</ID>
+    <ID>ComplexCondition:SettingsActivity.kt$SettingsActivity.UpdateSettingsFragment$Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE &amp;&amp; newValue == false &amp;&amp; requireContext().prefs().getBoolean(AppConstants.UPDATE_CHECK_ENABLED, false) &amp;&amp; !requireContext().packageManager.canRequestPackageInstalls()</ID>
+    <ID>ComplexCondition:SettingsActivity.kt$SettingsActivity.UpdateSettingsFragment$Build.VERSION.SDK_INT == Build.VERSION_CODES.UPSIDE_DOWN_CAKE &amp;&amp; newValue == true &amp;&amp; !requireContext().prefs().getBoolean(AppConstants.UPDATE_USE_BROWSER, false) &amp;&amp; !requireContext().packageManager.canRequestPackageInstalls()</ID>
+    <ID>ComplexCondition:SettingsViewModel.kt$SettingsViewModel$!isDir &amp;&amp; (name.endsWith(".xml", ignoreCase = true) || name.equals("database", ignoreCase = true) || name.endsWith(".db", ignoreCase = true) || name.endsWith(".sqlite", ignoreCase = true) || name.endsWith(".zip", ignoreCase = true))</ID>
+    <ID>ComplexCondition:SettingsViewModel.kt$SettingsViewModel$header[0] == 0x50.toByte() &amp;&amp; header[1] == 0x4B.toByte() &amp;&amp; (header[2] == 0x03.toByte() || header[2] == 0x05.toByte() || header[2] == 0x07.toByte())</ID>
+    <ID>ComplexCondition:StvEventApiUtils.kt$StvEventApiUtils$xOffset != null &amp;&amp; yOffset != null &amp;&amp; radius != null &amp;&amp; color != null</ID>
+    <ID>ComplexCondition:VideoDownloadWorker.kt$VideoDownloadWorker$offlineVideo.maxProgress != resolvedCount || offlineVideo.progress &lt; 0 || (offlineVideo.progress &gt; 0 &amp;&amp; offlineVideo.bytes &lt;= 0L) || (playlist.initSegmentUri != null &amp;&amp; offlineVideo.bytes &lt;= 0L) || fileLength &lt; 0L || fileLength &lt; offlineVideo.bytes</ID>
+    <ID>ComplexCondition:VideoZoomController.kt$VideoZoomController$videoW &lt;= 0 || videoH &lt;= 0 || viewportW &lt;= 0 || viewportH &lt;= 0</ID>
+    <ID>ComplexCondition:WebSocket.kt$WebSocket$length &gt; MAX_MESSAGE_BYTES || (isControlFrame &amp;&amp; (!isFinalFrame || length &gt; 125))</ID>
+    <ID>EmptyCatchBlock:BookmarksViewModel.kt$BookmarksViewModel${ }</ID>
+    <ID>EmptyCatchBlock:ChatAdapterUtils.kt$ChatAdapterUtils${ }</ID>
+    <ID>EmptyCatchBlock:ChatAdapterUtils.kt$ChatAdapterUtils.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyCatchBlock:ChatViewModel.kt$ChatViewModel${ }</ID>
+    <ID>EmptyCatchBlock:DownloadsViewModel.kt$DownloadsViewModel${ }</ID>
+    <ID>EmptyCatchBlock:GamePagerViewModel.kt$GamePagerViewModel${ }</ID>
+    <ID>EmptyCatchBlock:Media3Fragment.kt$Media3Fragment.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyCatchBlock:PagedListFragment.kt$PagedListFragment.&lt;no name provided&gt;.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyCatchBlock:PlayerViewModel.kt$PlayerViewModel${ }</ID>
+    <ID>EmptyCatchBlock:SavedPagerViewModel.kt$SavedPagerViewModel${ }</ID>
+    <ID>EmptyCatchBlock:SettingsActivity.kt$SettingsActivity.SettingsSearchFragment.&lt;no name provided&gt;.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyCatchBlock:SettingsActivity.kt$SettingsActivity.UpdateSettingsFragment${ }</ID>
+    <ID>EmptyCatchBlock:SettingsViewModel.kt$SettingsViewModel${ }</ID>
+    <ID>EmptyCatchBlock:StreamDownloadWorker.kt$StreamDownloadWorker${}</ID>
+    <ID>EmptyCatchBlock:StvEventApiWebSocket.kt$StvEventApiWebSocket.WebSocketListener${ }</ID>
+    <ID>EmptyCatchBlock:ViewExtensions.kt${ }</ID>
+    <ID>EmptyCatchBlock:WebSocket.kt$WebSocket${ }</ID>
+    <ID>EmptyDefaultConstructor:PlaybackService.kt$PlaybackService.CustomHlsPlaylistParserFactory$()</ID>
+    <ID>EmptyFunctionBlock:BookmarksFragment.kt$BookmarksFragment${ }</ID>
+    <ID>EmptyFunctionBlock:ChatAdapter.kt$ChatAdapter.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:ChatAdapterUtils.kt$ChatAdapterUtils.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyFunctionBlock:ChatAdapterUtils.kt$ChatAdapterUtils.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:DownloadDialog.kt$DownloadDialog.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:DownloadsFragment.kt$DownloadsFragment${ }</ID>
+    <ID>EmptyFunctionBlock:FiltersFragment.kt$FiltersFragment${ }</ID>
+    <ID>EmptyFunctionBlock:ImageClickedDialog.kt$ImageClickedDialog.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:KickApp.kt$KickApp.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:KickAppNetworkEngineTest.kt$KickAppNetworkEngineTest.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:LiveChannelsWidgetService.kt$LiveChannelsRemoteViewsFactory${}</ID>
+    <ID>EmptyFunctionBlock:MasterEmoteManagerTest.kt$MasterEmoteManagerTest.FakeAnimatedDrawable${}</ID>
+    <ID>EmptyFunctionBlock:NetworkUtils.kt$NetworkUtils.ByteArrayCronetCallback${ }</ID>
+    <ID>EmptyFunctionBlock:PlaybackService.kt$PlaybackService.&lt;no name provided&gt;.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:PlayerVolumeDialog.kt$PlayerVolumeDialog.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:SafeGridLayoutManagerTest.kt$SafeGridLayoutManagerTest.HealthyAdapter${}</ID>
+    <ID>EmptyFunctionBlock:SafeGridLayoutManagerTest.kt$SafeGridLayoutManagerTest.ThrowingAdapter${}</ID>
+    <ID>EmptyFunctionBlock:SafeLinearLayoutManagerTest.kt$SafeLinearLayoutManagerTest.HealthyAdapter${}</ID>
+    <ID>EmptyFunctionBlock:SafeLinearLayoutManagerTest.kt$SafeLinearLayoutManagerTest.ThrowingAdapter${}</ID>
+    <ID>EmptyFunctionBlock:SearchPagerFragment.kt$SearchPagerFragment${ }</ID>
+    <ID>EmptyFunctionBlock:SettingsActivity.kt$SettingsActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:SettingsActivity.kt$SettingsActivity.DebugSettingsFragment.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:TopStreamsFragment.kt$TopStreamsFragment${}</ID>
+    <ID>EmptyWhileBlock:AuthRepositoryCancellationTest.kt$AuthRepositoryCancellationTest${ }</ID>
+    <ID>EmptyWhileBlock:FcmSyncManagerTest.kt$FcmSyncManagerTest${ }</ID>
+    <ID>EmptyWhileBlock:KickRequestCancellationTest.kt$KickRequestCancellationTest${ }</ID>
+    <ID>EmptyWhileBlock:NetworkUtilsTest.kt$NetworkUtilsTest${ }</ID>
+    <ID>EmptyWhileBlock:PlayerRepositoryCancellationTest.kt$PlayerRepositoryCancellationTest${ }</ID>
+    <ID>ExplicitItLambdaParameter:BookmarksAdapter.kt$BookmarksAdapter.PagingViewHolder${ it -&gt; PopupMenu(context, it).apply { inflate(R.menu.bookmark_item) if (!item.videoId.isNullOrBlank()) { menu.findItem(R.id.refresh).isVisible = true menu.findItem(R.id.download).isVisible = true } if (item.type?.lowercase() == "archive" &amp;&amp; item.userId != null &amp;&amp; context.prefs().getBoolean(AppConstants.UI_BOOKMARK_TIME_LEFT, true)) { menu.findItem(R.id.vodIgnore).isVisible = true if (ignore) { menu.findItem(R.id.vodIgnore).title = context.getString(R.string.vod_remove_ignore) } else { menu.findItem(R.id.vodIgnore).title = context.getString(R.string.vod_ignore_user) } } setOnMenuItemClickListener { when (it.itemId) { R.id.delete -&gt; deleteVideo(item) R.id.download -&gt; showDownloadDialog( Video( id = item.videoId, source = AppConstants.KICK, channelId = item.userId, channelLogin = item.userLogin, channelName = item.userName, profileImageUrl = item.userLogo, gameId = item.gameId, gameName = item.gameName, title = item.title, uploadDate = item.createdAt, thumbnailUrl = item.thumbnail, type = item.type, duration = item.duration, animatedPreviewURL = item.animatedPreviewURL, ) ) R.id.vodIgnore -&gt; item.userId?.let { id -&gt; vodIgnoreUser(id) } R.id.refresh -&gt; refreshVideo(item.videoId) else -&gt; menu.close() } true } show() } }</ID>
+    <ID>ExplicitItLambdaParameter:ClipsAdapter.kt$ClipsAdapter.PagingViewHolder${ it -&gt; PopupMenu(context, it).apply { inflate(R.menu.media_item) setOnMenuItemClickListener { when (it.itemId) { R.id.download -&gt; showDownloadDialog(item) R.id.share -&gt; { val clipId = item.id?.takeIf { it.isNotBlank() } val channelLogin = item.channelLogin?.takeIf { it.isNotBlank() } val shareUrl = when { clipId != null &amp;&amp; channelLogin != null -&gt; "https://kick.com/$channelLogin/clips/$clipId" clipId != null -&gt; "https://kick.com/clips/$clipId" channelLogin != null -&gt; "https://kick.com/$channelLogin" else -&gt; null } if (shareUrl != null) { context.startActivity(Intent.createChooser(Intent().apply { action = Intent.ACTION_SEND putExtra(Intent.EXTRA_TEXT, shareUrl) item.title?.let { putExtra(Intent.EXTRA_TITLE, it) } type = "text/plain" }, null)) } } else -&gt; menu.close() } true } show() } }</ID>
+    <ID>ExplicitItLambdaParameter:DownloadsAdapter.kt$DownloadsAdapter.PagingViewHolder${ it -&gt; PopupMenu(context, it).apply { inflate(R.menu.offline_item) when (item.status) { OfflineVideo.STATUS_DOWNLOADING, OfflineVideo.STATUS_BLOCKED, OfflineVideo.STATUS_QUEUED, OfflineVideo.STATUS_QUEUED_WIFI, OfflineVideo.STATUS_WAITING_FOR_STREAM -&gt; { menu.findItem(R.id.stopDownload).isVisible = true } OfflineVideo.STATUS_PENDING -&gt; { if (item.live) { menu.findItem(R.id.stopDownload).isVisible = true } menu.findItem(R.id.resumeDownload).isVisible = true } else -&gt; { menu.findItem(R.id.moveVideo).apply { isVisible = true title = context.getString( if (item.url?.toUri()?.scheme == ContentResolver.SCHEME_CONTENT) { R.string.move_to_app_storage } else { R.string.move_to_shared_storage } ) } if (item.url?.endsWith(".m3u8") == true) { menu.findItem(R.id.convertVideo).isVisible = true } menu.findItem(R.id.updateChatUrl).isVisible = true if (!item.live) { menu.findItem(R.id.redownloadChat).isVisible = true } if (item.url?.toUri()?.scheme == ContentResolver.SCHEME_CONTENT) { menu.findItem(R.id.shareVideo).isVisible = true } if (item.url != null) { menu.findItem(R.id.openInFolder).isVisible = true } } } setOnMenuItemClickListener { when (it.itemId) { R.id.stopDownload -&gt; stopDownload(item) R.id.resumeDownload -&gt; resumeDownload(item) R.id.convertVideo -&gt; convertVideo(item) R.id.moveVideo -&gt; moveVideo(item) R.id.updateChatUrl -&gt; updateChatUrl(item) R.id.redownloadChat -&gt; redownloadChat(item) R.id.shareVideo -&gt; shareVideo(item) R.id.openInFolder -&gt; openInFolder(item) R.id.delete -&gt; deleteVideo(item) else -&gt; menu.close() } true } show() } }</ID>
+    <ID>ExplicitItLambdaParameter:FiltersAdapter.kt$FiltersAdapter.PagingViewHolder${ it -&gt; PopupMenu(context, it).apply { inflate(R.menu.bookmark_item) setOnMenuItemClickListener { when (it.itemId) { R.id.delete -&gt; deleteFilter(item) else -&gt; menu.close() } true } show() } }</ID>
+    <ID>ExplicitItLambdaParameter:VideoDownloadWorker.kt$VideoDownloadWorker${ id, it -&gt; // Download to a staging file first, then append in write // order. Waiting for the write turn while holding the open // network response buffers every in-flight stream in memory // and OOMs the process on long VODs; staging keeps the // configured thread count fully parallel with disk, not // RAM, absorbing out-of-order completions. val stagingName = "$STAGING_FILE_PREFIX${stagingRunToken}_$id$STAGING_FILE_SUFFIX" val stagingFile = File(context.cacheDir, stagingName) var stagedBytes = 0L try { val segmentTargetUrl = resolveSegmentUrl(urlPath, it.uri) when { Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.S &amp;&amp; SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) &gt;= 7 &amp;&amp; http is HttpEngine -&gt; { val rangeHeader = segmentRangeHeader(it) val response = NetworkUtils.downloadHttpEngine(http, segmentTargetUrl, cronetExecutor, range = rangeHeader) check(response.first.httpStatusCode in 200..299) { "HTTP ${response.first.httpStatusCode} downloading segment ${it.uri}" } val body = applySegmentRange(response.second, response.first.httpStatusCode, it) stagingFile.outputStream().use { it.write(body) } stagedBytes = body.size.toLong() } cronet != null -&gt; { val rangeHeader = segmentRangeHeader(it) val cronetResponse = NetworkUtils.downloadCronet(cronet, segmentTargetUrl, cronetExecutor, range = rangeHeader) val statusCode = cronetResponse.first.httpStatusCode val body = cronetResponse.second check(statusCode in 200..299) { "HTTP $statusCode downloading segment ${it.uri}" } val bytes = applySegmentRange(body, statusCode, it) stagingFile.outputStream().use { it.write(bytes) } stagedBytes = bytes.size.toLong() } else -&gt; { val rangeHeader = segmentRangeHeader(it) okHttpClient.newCall(Request.Builder().url(segmentTargetUrl).apply { if (rangeHeader != null) header("Range", rangeHeader) }.build()).useCancellable { response -&gt; check(response.isSuccessful || response.code == 206) { "HTTP ${response.code} downloading segment ${it.uri}" } stagingFile.outputStream().use { outputStream -&gt; response.body.byteStream().use { inputStream -&gt; copySegmentStream(inputStream, outputStream, response.code, it) } } stagedBytes = stagingFile.length() } } } count.first { turn -&gt; turn == id } // A vanished staging file means the cache was trimmed or a // sibling run reclaimed it; fail loudly instead of silently // writing a download with a hole in the byte stream. check(stagingFile.exists()) { "Staging file for segment $id disappeared before it could be appended" } // An empty 2xx body is a broken response, not a zero-length // segment: appending nothing while counting progress would // finalize a file with holes in the byte stream. check(stagingFile.length() &gt; 0L) { "Empty response for segment ${it.uri}" } val outputStream = if (isShared) { context.contentResolver.openOutputStream(videoFileUri.toUri(), "wa")!! } else { FileOutputStream(videoFileUri, true) } outputStream.use { stream -&gt; stagingFile.inputStream().use { it.copyTo(stream) } } offlineRepository.updateVideoProgress(offlineVideo.apply { bytes += stagedBytes progress += 1 }) } finally { stagingFile.delete() } count.update { it + 1 } updateDownloadNotification() }</ID>
+    <ID>ExplicitItLambdaParameter:VideosAdapter.kt$VideosAdapter.PagingViewHolder${ it -&gt; PopupMenu(context, it).apply { inflate(R.menu.media_item) if (!item.id.isNullOrBlank()) { menu.findItem(R.id.bookmark).isVisible = true if (bookmarks?.find { it.videoId == item.id } != null) { menu.findItem(R.id.bookmark).title = context.getString(R.string.remove_bookmark) } else { menu.findItem(R.id.bookmark).title = context.getString(R.string.add_bookmark) } } setOnMenuItemClickListener { when (it.itemId) { R.id.download -&gt; showDownloadDialog(item) R.id.bookmark -&gt; saveBookmark(item) R.id.share -&gt; { val shareId = item.uuid ?: item.slug ?: item.id val channelLogin = item.channelLogin?.takeIf { it.isNotBlank() } val shareUrl = when { !shareId.isNullOrBlank() &amp;&amp; channelLogin != null -&gt; "https://kick.com/$channelLogin/videos/$shareId" !shareId.isNullOrBlank() -&gt; "https://kick.com/videos/$shareId" channelLogin != null -&gt; "https://kick.com/$channelLogin" else -&gt; null } if (shareUrl != null) { context.startActivity(Intent.createChooser(Intent().apply { action = Intent.ACTION_SEND putExtra(Intent.EXTRA_TEXT, shareUrl) item.title?.let { putExtra(Intent.EXTRA_TITLE, it) } type = "text/plain" }, null)) } } else -&gt; menu.close() } true } show() } }</ID>
+    <ID>ForEachOnRange:VideoDownloadWorker.kt$VideoDownloadWorker$0 until walkChains</ID>
+    <ID>FunctionOnlyReturningConstant:AppModule.kt$AppModule$@Singleton @Provides fun providesTrustManager(): X509TrustManager?</ID>
+    <ID>FunctionOnlyReturningConstant:Media3FragmentTest.kt$Media3FragmentTest.RecordingController$@Implementation fun getBufferedPosition()</ID>
+    <ID>FunctionOnlyReturningConstant:Media3FragmentTest.kt$Media3FragmentTest.RecordingController$@Implementation fun getCurrentMediaItem(): androidx.media3.common.MediaItem?</ID>
+    <ID>FunctionOnlyReturningConstant:Media3FragmentTest.kt$Media3FragmentTest.RecordingController$@Implementation fun getCurrentPosition()</ID>
+    <ID>FunctionOnlyReturningConstant:Media3FragmentTest.kt$Media3FragmentTest.RecordingController$@Implementation fun getDuration()</ID>
+    <ID>FunctionOnlyReturningConstant:Media3FragmentTest.kt$Media3FragmentTest.RecordingController$@Implementation fun isConnected()</ID>
+    <ID>FunctionOnlyReturningConstant:Media3FragmentTest.kt$Media3FragmentTest.RecordingController$@Implementation fun isPlaying()</ID>
+    <ID>InstanceOfCheckForException:AppUpdateInstaller.kt$AppUpdateDownloader$e is CancellationException</ID>
+    <ID>InstanceOfCheckForException:AppUpdateParser.kt$error is CancellationException</ID>
+    <ID>InstanceOfCheckForException:AuthRepository.kt$AuthRepository$e !is TimeoutCancellationException</ID>
+    <ID>InstanceOfCheckForException:AuthRepository.kt$AuthRepository$e is CancellationException</ID>
+    <ID>InstanceOfCheckForException:BookmarksViewModel.kt$BookmarksViewModel$e is CancellationException</ID>
+    <ID>InstanceOfCheckForException:ChatViewModel.kt$ChatViewModel$e is CancellationException</ID>
+    <ID>InstanceOfCheckForException:ChatViewModel.kt$ChatViewModel$refreshError is CancellationException</ID>
+    <ID>InstanceOfCheckForException:DownloadsViewModel.kt$DownloadsViewModel$error is CancellationException</ID>
+    <ID>InstanceOfCheckForException:DualStackSocketConnector.kt$DualStackSocketConnector$e is CancellationException</ID>
+    <ID>InstanceOfCheckForException:DualStackSocketConnector.kt$DualStackSocketConnector$e is TimeoutCancellationException</ID>
+    <ID>InstanceOfCheckForException:FollowedStreamsViewModel.kt$FollowedStreamsViewModel$e is CancellationException</ID>
+    <ID>InstanceOfCheckForException:GameStreamsDataSource.kt$GameStreamsDataSource$e is CancellationException</ID>
+    <ID>InstanceOfCheckForException:KickPublicApiRepository.kt$KickPublicApiRepository$error is KickPublicApiHttpException</ID>
+    <ID>InstanceOfCheckForException:KickRepository.kt$KickRepository$e is CancellationException</ID>
+    <ID>InstanceOfCheckForException:LoginActivity.kt$LoginActivity$e !is GetCredentialCancellationException</ID>
+    <ID>InstanceOfCheckForException:LoginActivity.kt$LoginActivity$e is IllegalStateException</ID>
+    <ID>InstanceOfCheckForException:LoginActivity.kt$LoginActivity$e is kotlinx.coroutines.CancellationException</ID>
+    <ID>InstanceOfCheckForException:LoginActivity.kt$LoginActivity$error is kotlinx.coroutines.CancellationException</ID>
+    <ID>InstanceOfCheckForException:MainViewModel.kt$MainViewModel$e is IllegalStateException</ID>
+    <ID>InstanceOfCheckForException:MainViewModel.kt$MainViewModel$e is java.io.IOException</ID>
+    <ID>InstanceOfCheckForException:MainViewModel.kt$MainViewModel$e is kotlinx.coroutines.CancellationException</ID>
+    <ID>InstanceOfCheckForException:MultiPovViewModel.kt$MultiPovViewModel$e is CancellationException</ID>
+    <ID>InstanceOfCheckForException:PlayerViewModel.kt$PlayerViewModel$e is IOException</ID>
+    <ID>InstanceOfCheckForException:SettingsViewModel.kt$SettingsViewModel$e is kotlinx.coroutines.CancellationException</ID>
+    <ID>InstanceOfCheckForException:ShownNotificationsRepository.kt$ShownNotificationsRepository$error is CancellationException</ID>
+    <ID>InstanceOfCheckForException:StreamsDataSource.kt$StreamsDataSource$e is CancellationException</ID>
+    <ID>LoopWithTooManyJumpStatements:AppUpdateParser.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:AutoCompleteAdapter.kt$AutoCompleteAdapter.Companion$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CacheControl.kt$CacheControl.Companion$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ChatAdapterUtils.kt$ChatAdapterUtils$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ChatListParityUtils.kt$ChatListParityUtils$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ChatReplayManager.kt$ChatReplayManager$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ChatReplayManagerLocal.kt$ChatReplayManagerLocal$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ChatViewModel.kt$ChatViewModel$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ConcatenatedEmoteMatcher.kt$ConcatenatedEmoteMatcher$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ConcatenatedEmoteMatcherTest.kt$ConcatenatedEmoteMatcherTest$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CrashReports.kt$CrashReports$for</ID>
+    <ID>LoopWithTooManyJumpStatements:DownloadStorage.kt$DownloadStorage$while</ID>
+    <ID>LoopWithTooManyJumpStatements:DualStackSocketConnector.kt$DualStackSocketConnector$for</ID>
+    <ID>LoopWithTooManyJumpStatements:KickLinkRouter.kt$KickLinkRouter$for</ID>
+    <ID>LoopWithTooManyJumpStatements:KickRepository.kt$KickRepository$for</ID>
+    <ID>LoopWithTooManyJumpStatements:KickViewerWatchWebSocket.kt$KickViewerWatchWebSocket$while</ID>
+    <ID>LoopWithTooManyJumpStatements:MultiPovSessionStore.kt$MultiPovSessionStore$for</ID>
+    <ID>LoopWithTooManyJumpStatements:NotificationChannelsViewModel.kt$NotificationChannelsViewModel$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ShownNotificationsRepository.kt$ShownNotificationsRepository$for</ID>
+    <ID>LoopWithTooManyJumpStatements:VideoDownloadWorker.kt$VideoDownloadWorker$while</ID>
+    <ID>LoopWithTooManyJumpStatements:WebSocketRuntime.kt$WebSocketRuntime$while</ID>
+    <ID>MemberNameEqualsClassName:NetworkUtils.kt$NetworkUtils.Timeout$abstract fun timeout()</ID>
+    <ID>NewLineAtEndOfFile:BadgesResponse.kt$com.xtrakick.app.model.kick.api.chat.BadgesResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:CenteredImageSpan.kt$com.xtrakick.app.ui.view.CenteredImageSpan.kt</ID>
+    <ID>NewLineAtEndOfFile:ChannelPanel.kt$com.xtrakick.app.model.ui.ChannelPanel.kt</ID>
+    <ID>NewLineAtEndOfFile:ChannelSearch.kt$com.xtrakick.app.model.kick.api.channel.ChannelSearch.kt</ID>
+    <ID>NewLineAtEndOfFile:ChannelSearchResponse.kt$com.xtrakick.app.model.kick.api.channel.ChannelSearchResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:ChannelSuggestedFragment.kt$com.xtrakick.app.ui.channel.suggested.ChannelSuggestedFragment.kt</ID>
+    <ID>NewLineAtEndOfFile:ChannelViewerList.kt$com.xtrakick.app.model.ui.ChannelViewerList.kt</ID>
+    <ID>NewLineAtEndOfFile:ChatLayout.kt$com.xtrakick.app.ui.view.ChatLayout.kt</ID>
+    <ID>NewLineAtEndOfFile:ChatReadWebSocket.kt$com.xtrakick.app.util.chat.ChatReadWebSocket.kt</ID>
+    <ID>NewLineAtEndOfFile:ChatUsersResponse.kt$com.xtrakick.app.model.kick.api.chat.ChatUsersResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:Chatter.kt$com.xtrakick.app.model.chat.Chatter.kt</ID>
+    <ID>NewLineAtEndOfFile:CheerEmote.kt$com.xtrakick.app.model.chat.CheerEmote.kt</ID>
+    <ID>NewLineAtEndOfFile:CheerEmotesResponse.kt$com.xtrakick.app.model.kick.api.chat.CheerEmotesResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:Clip.kt$com.xtrakick.app.model.kick.api.clip.Clip.kt</ID>
+    <ID>NewLineAtEndOfFile:ClipsResponse.kt$com.xtrakick.app.model.kick.api.clip.ClipsResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:ContextExtensions.kt$com.xtrakick.app.util.ContextExtensions.kt</ID>
+    <ID>NewLineAtEndOfFile:CustomSwipeRefreshLayout.kt$com.xtrakick.app.ui.view.CustomSwipeRefreshLayout.kt</ID>
+    <ID>NewLineAtEndOfFile:DateRange.kt$com.xtrakick.app.util.m3u8.DateRange.kt</ID>
+    <ID>NewLineAtEndOfFile:EmoteSetsResponse.kt$com.xtrakick.app.model.kick.api.chat.EmoteSetsResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:EmoteTemplate.kt$com.xtrakick.app.model.kick.api.chat.EmoteTemplate.kt</ID>
+    <ID>NewLineAtEndOfFile:FiltersAdapter.kt$com.xtrakick.app.ui.saved.filters.FiltersAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:FiltersViewModel.kt$com.xtrakick.app.ui.saved.filters.FiltersViewModel.kt</ID>
+    <ID>NewLineAtEndOfFile:Follow.kt$com.xtrakick.app.model.kick.api.follows.Follow.kt</ID>
+    <ID>NewLineAtEndOfFile:FollowedGamesFragment.kt$com.xtrakick.app.ui.following.games.FollowedGamesFragment.kt</ID>
+    <ID>NewLineAtEndOfFile:FollowsResponse.kt$com.xtrakick.app.model.kick.api.follows.FollowsResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:FragmentHost.kt$com.xtrakick.app.ui.common.FragmentHost.kt</ID>
+    <ID>NewLineAtEndOfFile:Game.kt$com.xtrakick.app.model.kick.api.game.Game.kt</ID>
+    <ID>NewLineAtEndOfFile:GamesResponse.kt$com.xtrakick.app.model.kick.api.game.GamesResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:GridAutofitLayoutManager.kt$com.xtrakick.app.ui.view.GridAutofitLayoutManager.kt</ID>
+    <ID>NewLineAtEndOfFile:GridRecyclerView.kt$com.xtrakick.app.ui.view.GridRecyclerView.kt</ID>
+    <ID>NewLineAtEndOfFile:KickRewardsPolicy.kt$com.xtrakick.app.repository.KickRewardsPolicy.kt</ID>
+    <ID>NewLineAtEndOfFile:MarginItemDecoration.kt$com.xtrakick.app.ui.view.MarginItemDecoration.kt</ID>
+    <ID>NewLineAtEndOfFile:MaterialListPreference.kt$com.xtrakick.app.ui.settings.MaterialListPreference.kt</ID>
+    <ID>NewLineAtEndOfFile:MaterialMultiSelectListPreference.kt$com.xtrakick.app.ui.settings.MaterialMultiSelectListPreference.kt</ID>
+    <ID>NewLineAtEndOfFile:MediaPlaylist.kt$com.xtrakick.app.util.m3u8.MediaPlaylist.kt</ID>
+    <ID>NewLineAtEndOfFile:NamePaint.kt$com.xtrakick.app.model.chat.NamePaint.kt</ID>
+    <ID>NewLineAtEndOfFile:NamePaintSpan.kt$com.xtrakick.app.ui.view.NamePaintSpan.kt</ID>
+    <ID>NewLineAtEndOfFile:NotificationUser.kt$com.xtrakick.app.model.NotificationUser.kt</ID>
+    <ID>NewLineAtEndOfFile:Pagination.kt$com.xtrakick.app.model.kick.api.Pagination.kt</ID>
+    <ID>NewLineAtEndOfFile:PlayerGamesDialogAdapter.kt$com.xtrakick.app.ui.player.PlayerGamesDialogAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:RecentSearch.kt$com.xtrakick.app.model.ui.RecentSearch.kt</ID>
+    <ID>NewLineAtEndOfFile:RecentSearchAdapter.kt$com.xtrakick.app.ui.search.RecentSearchAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:RewardClaimNotifier.kt$com.xtrakick.app.ui.main.RewardClaimNotifier.kt</ID>
+    <ID>NewLineAtEndOfFile:RewardClaimScheduler.kt$com.xtrakick.app.ui.main.RewardClaimScheduler.kt</ID>
+    <ID>NewLineAtEndOfFile:RoomState.kt$com.xtrakick.app.model.chat.RoomState.kt</ID>
+    <ID>NewLineAtEndOfFile:SavedFilter.kt$com.xtrakick.app.model.ui.SavedFilter.kt</ID>
+    <ID>NewLineAtEndOfFile:SavedFiltersDao.kt$com.xtrakick.app.db.SavedFiltersDao.kt</ID>
+    <ID>NewLineAtEndOfFile:Scrollable.kt$com.xtrakick.app.ui.common.Scrollable.kt</ID>
+    <ID>NewLineAtEndOfFile:Segment.kt$com.xtrakick.app.util.m3u8.Segment.kt</ID>
+    <ID>NewLineAtEndOfFile:SettingsDragListAdapter.kt$com.xtrakick.app.ui.settings.SettingsDragListAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:SettingsDragListItem.kt$com.xtrakick.app.model.ui.SettingsDragListItem.kt</ID>
+    <ID>NewLineAtEndOfFile:SettingsSearchAdapter.kt$com.xtrakick.app.ui.settings.SettingsSearchAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:SettingsSearchItem.kt$com.xtrakick.app.model.ui.SettingsSearchItem.kt</ID>
+    <ID>NewLineAtEndOfFile:ShownNotification.kt$com.xtrakick.app.model.ShownNotification.kt</ID>
+    <ID>NewLineAtEndOfFile:Sortable.kt$com.xtrakick.app.ui.common.Sortable.kt</ID>
+    <ID>NewLineAtEndOfFile:Stream.kt$com.xtrakick.app.model.kick.api.stream.Stream.kt</ID>
+    <ID>NewLineAtEndOfFile:StreamSearchFragment.kt$com.xtrakick.app.ui.search.streams.StreamSearchFragment.kt</ID>
+    <ID>NewLineAtEndOfFile:StreamsResponse.kt$com.xtrakick.app.model.kick.api.stream.StreamsResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:StvChannelResponse.kt$com.xtrakick.app.model.misc.StvChannelResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:StvGlobalResponse.kt$com.xtrakick.app.model.misc.StvGlobalResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:StvResponse.kt$com.xtrakick.app.model.misc.StvResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:Tag.kt$com.xtrakick.app.model.ui.Tag.kt</ID>
+    <ID>NewLineAtEndOfFile:Team.kt$com.xtrakick.app.model.ui.Team.kt</ID>
+    <ID>NewLineAtEndOfFile:TextWithShadow.kt$com.xtrakick.app.ui.view.TextWithShadow.kt</ID>
+    <ID>NewLineAtEndOfFile:User.kt$com.xtrakick.app.model.kick.api.user.User.kt</ID>
+    <ID>NewLineAtEndOfFile:UserEmotesResponse.kt$com.xtrakick.app.model.kick.api.chat.UserEmotesResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:UsersResponse.kt$com.xtrakick.app.model.kick.api.user.UsersResponse.kt</ID>
+    <ID>NewLineAtEndOfFile:Video.kt$com.xtrakick.app.model.kick.api.video.Video.kt</ID>
+    <ID>NewLineAtEndOfFile:VideoChatMessage.kt$com.xtrakick.app.model.chat.VideoChatMessage.kt</ID>
+    <ID>NewLineAtEndOfFile:VideoPosition.kt$com.xtrakick.app.model.VideoPosition.kt</ID>
+    <ID>NewLineAtEndOfFile:VideoPositionsDao.kt$com.xtrakick.app.db.VideoPositionsDao.kt</ID>
+    <ID>NewLineAtEndOfFile:VideoSearchFragment.kt$com.xtrakick.app.ui.search.videos.VideoSearchFragment.kt</ID>
+    <ID>NewLineAtEndOfFile:VideosResponse.kt$com.xtrakick.app.model.kick.api.video.VideosResponse.kt</ID>
+    <ID>RethrowCaughtException:ChatReplayManagerLocal.kt$ChatReplayManagerLocal$throw error</ID>
+    <ID>SpreadOperator:KickDailyRewardDialog.kt$KickDailyRewardDialog$( "translationY", *keyframes(0f, -3f * density, 0f, -1f * density, 0f, 0f), )</ID>
+    <ID>SpreadOperator:KickDailyRewardDialog.kt$KickDailyRewardDialog$("scaleX", *keyframes(1f, 1.5f, 0.92f, 1.14f, 0.98f, 1f))</ID>
+    <ID>SpreadOperator:KickDailyRewardDialog.kt$KickDailyRewardDialog$("scaleY", *keyframes(1f, 1.5f, 0.92f, 1.14f, 0.98f, 1f))</ID>
+    <ID>SpreadOperator:KickRepository.kt$KickRepository$(*headers.toTypedArray())</ID>
+    <ID>SwallowedException:BookmarksViewModel.kt$BookmarksViewModel$e: Exception</ID>
+    <ID>SwallowedException:ChannelAboutFragment.kt$ChannelAboutFragment.&lt;no name provided&gt;$e: ActivityNotFoundException</ID>
+    <ID>SwallowedException:ChannelAboutViewModel.kt$ChannelAboutViewModel$e: Exception</ID>
+    <ID>SwallowedException:ChannelVideosViewModel.kt$ChannelVideosViewModel$e: Exception</ID>
+    <ID>SwallowedException:ChatAdapterUtils.kt$ChatAdapterUtils$e: Exception</ID>
+    <ID>SwallowedException:ChatAdapterUtils.kt$ChatAdapterUtils$e: IndexOutOfBoundsException</ID>
+    <ID>SwallowedException:ChatAdapterUtils.kt$ChatAdapterUtils.&lt;no name provided&gt;$e: IndexOutOfBoundsException</ID>
+    <ID>SwallowedException:ChatUtils.kt$ChatUtils$e: Exception</ID>
+    <ID>SwallowedException:ChatViewModel.kt$ChatViewModel$e: Exception</ID>
+    <ID>SwallowedException:DownloadDialog.kt$DownloadDialog$e: Exception</ID>
+    <ID>SwallowedException:DownloadsViewModel.kt$DownloadsViewModel$e: Exception</ID>
+    <ID>SwallowedException:DualStackSocketConnector.kt$DualStackSocketConnector$e: Exception</ID>
+    <ID>SwallowedException:GamePagerViewModel.kt$GamePagerViewModel$e: Exception</ID>
+    <ID>SwallowedException:HttpEngineUtils.kt$HttpEngineUtils.&lt;no name provided&gt;$error: IOException</ID>
+    <ID>SwallowedException:KickApiHelper.kt$KickApiHelper$e: Exception</ID>
+    <ID>SwallowedException:KickDailyRewardDialog.kt$KickDailyRewardDialog$e: Exception</ID>
+    <ID>SwallowedException:KickRepository.kt$KickRepository$t: Throwable</ID>
+    <ID>SwallowedException:LoginActivity.kt$LoginActivity$e: ActivityNotFoundException</ID>
+    <ID>SwallowedException:MainActivity.kt$MainActivity$e: ActivityNotFoundException</ID>
+    <ID>SwallowedException:MainActivity.kt$MainActivity$e: IllegalStateException</ID>
+    <ID>SwallowedException:Media3Fragment.kt$Media3Fragment.&lt;no name provided&gt;$e: Exception</ID>
+    <ID>SwallowedException:NetworkUtils.kt$NetworkUtils.ByteArrayCronetUrlCallback$error: IOException</ID>
+    <ID>SwallowedException:PagedListFragment.kt$PagedListFragment.&lt;no name provided&gt;.&lt;no name provided&gt;$e: Exception</ID>
+    <ID>SwallowedException:PlaybackService.kt$PlaybackService.&lt;no name provided&gt;$e: Exception</ID>
+    <ID>SwallowedException:PlayerViewModel.kt$PlayerViewModel$e: Exception</ID>
+    <ID>SwallowedException:SavedPagerViewModel.kt$SavedPagerViewModel$e: Exception</ID>
+    <ID>SwallowedException:SearchPagerViewModel.kt$SearchPagerViewModel$e: Exception</ID>
+    <ID>SwallowedException:SettingsActivity.kt$SettingsActivity.AdvancedSettingsFragment$e: ActivityNotFoundException</ID>
+    <ID>SwallowedException:SettingsActivity.kt$SettingsActivity.SettingsSearchFragment.&lt;no name provided&gt;.&lt;no name provided&gt;$e: Exception</ID>
+    <ID>SwallowedException:SettingsActivity.kt$SettingsActivity.UpdateSettingsFragment$e: ActivityNotFoundException</ID>
+    <ID>SwallowedException:SettingsViewModel.kt$SettingsViewModel$e: Exception</ID>
+    <ID>SwallowedException:StreamDownloadWorker.kt$StreamDownloadWorker$e: Exception</ID>
+    <ID>SwallowedException:StvEventApiWebSocket.kt$StvEventApiWebSocket.WebSocketListener$e: Exception</ID>
+    <ID>SwallowedException:VideoSearchViewModel.kt$VideoSearchViewModel$e: Exception</ID>
+    <ID>SwallowedException:ViewExtensions.kt$e: Exception</ID>
+    <ID>SwallowedException:WebSocket.kt$WebSocket$e: CancellationException</ID>
+    <ID>SwallowedException:WebSocket.kt$WebSocket$e: Exception</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:ChannelVideosDataSource.kt$ChannelVideosDataSource$Exception()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:GameStreamsDataSource.kt$GameStreamsDataSource$Exception()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:GamesDataSource.kt$GamesDataSource$Exception()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:StreamsDataSource.kt$StreamsDataSource$Exception()</ID>
+    <ID>ThrowsCount:AppUpdateInstaller.kt$@Suppress("DEPRECATION") @SuppressLint("PackageManagerGetSignatures") private fun verifyAppUpdate(context: Context, apk: File)</ID>
+    <ID>ThrowsCount:ChatViewModel.kt$ChatViewModel$private fun startKickReplayChat( channelId: String, channelLogin: String, channelName: String?, replayStartTimeMs: Long, kickReplayUrl: String?, getCurrentPosition: () -&gt; Long?, showClipStartMarker: Boolean = true, forceNewSession: Boolean = false, seekPosition: Long? = null )</ID>
+    <ID>ThrowsCount:DownloadStorage.kt$DownloadStorage$private fun mergeDuplicateContainersSAF(context: Context, treeUri: Uri, canonicalName: String): DocumentFile</ID>
+    <ID>ThrowsCount:DownloadsViewModel.kt$DownloadsViewModel$fun convertToFile(video: OfflineVideo)</ID>
+    <ID>ThrowsCount:DownloadsViewModel.kt$DownloadsViewModel$fun delete(video: OfflineVideo, keepFiles: Boolean)</ID>
+    <ID>ThrowsCount:DownloadsViewModel.kt$DownloadsViewModel$fun moveToSharedStorage(newUri: Uri, video: OfflineVideo)</ID>
+    <ID>ThrowsCount:FollowedLiveStreamsRepository.kt$FollowedLiveStreamsRepository$private suspend fun loadLiveFollowedUncached( allowPerChannelFallback: Boolean, account: String, forceRefresh: Boolean, onPartial: (List&lt;Stream&gt;) -&gt; Unit, ): LoadResult</ID>
+    <ID>ThrowsCount:FollowedLiveStreamsRepository.kt$FollowedLiveStreamsRepository$private suspend fun loadStreamForFollow(follow: LocalFollowChannel): Stream?</ID>
+    <ID>ThrowsCount:KickFollowSnapshot.kt$KickFollowSnapshot$fun parsePage(payload: String, requireComplete: Boolean = false): KickRepository.KickFollowedChannelsPage</ID>
+    <ID>ThrowsCount:KickFollowSnapshot.kt$KickFollowSnapshot$suspend fun collect(fetchPage: suspend (String?) -&gt; KickRepository.KickFollowedChannelsPage): List&lt;KickRepository.KickFollowedChannel&gt;</ID>
+    <ID>ThrowsCount:KickRepository.kt$KickRepository$internal suspend fun executeKickWebSessionRequest( url: String, body: String? = null, post: Boolean = body != null, extraHeaders: Map&lt;String, String&gt; = emptyMap(), method: String = if (post) "POST" else "GET", requireAuth: Boolean = true, ): String</ID>
+    <ID>ThrowsCount:KickRepository.kt$KickRepository$suspend fun getKickPublicApiHeadersWithRefresh( networkLibrary: String?, forceRefresh: Boolean = false, expectedAccessToken: String? = null, propagateFailure: Boolean = false, ): Map&lt;String, String&gt;</ID>
+    <ID>ThrowsCount:KickSlashCommandDispatcher.kt$KickSlashCommandDispatcher$fun dispatch(message: CharSequence, networkLibrary: String?, kickPublicApiHeaders: Map&lt;String, String&gt;, accountId: String?, channelId: String?, channelLogin: String?, useApiChatMessages: Boolean, enableIntegrity: Boolean)</ID>
+    <ID>ThrowsCount:KickViewerWatchWebSocket.kt$KickViewerWatchWebSocket$fun start(scope: CoroutineScope): Job</ID>
+    <ID>ThrowsCount:LoginActivity.kt$LoginActivity$private fun exchangePendingKickCallback(callback: PendingKickCallback)</ID>
+    <ID>ThrowsCount:LoginActivity.kt$LoginActivity$private fun startGoogleLogin()</ID>
+    <ID>ThrowsCount:MainViewModel.kt$MainViewModel$fun validate(networkLibrary: String?, kickWebHeaders: Map&lt;String, String&gt;, gqlWebClientId: String?, gqlWebToken: String?, kickPublicApiHeaders: Map&lt;String, String&gt;, accountId: String?, accountLogin: String?, activity: Activity)</ID>
+    <ID>ThrowsCount:PlayerViewModel.kt$PlayerViewModel$private fun startViewerCountPolling(channelLogin: String?)</ID>
+    <ID>ThrowsCount:StreamDownloadWorker.kt$StreamDownloadWorker$@Suppress("UNUSED_EXPRESSION", "UNREACHABLE_CODE") private suspend fun download(channelLogin: String, sourceUrl: String, path: String): Boolean</ID>
+    <ID>TooGenericExceptionThrown:ChannelVideosDataSource.kt$ChannelVideosDataSource$throw Exception()</ID>
+    <ID>TooGenericExceptionThrown:GameClipsDataSource.kt$GameClipsDataSource$throw Exception("Could not resolve category slug")</ID>
+    <ID>TooGenericExceptionThrown:GameStreamsDataSource.kt$GameStreamsDataSource$throw Exception()</ID>
+    <ID>TooGenericExceptionThrown:GamesDataSource.kt$GamesDataSource$throw Exception()</ID>
+    <ID>TooGenericExceptionThrown:MessageClickedViewModel.kt$MessageClickedViewModel$throw Exception("Invalid response")</ID>
+    <ID>TooGenericExceptionThrown:PlayerViewModel.kt$PlayerViewModel$throw Exception("Kick playback URL unavailable")</ID>
+    <ID>TooGenericExceptionThrown:SafeGridLayoutManagerTest.kt$SafeGridLayoutManagerTest.ThrowingAdapter$throw RuntimeException(throwType)</ID>
+    <ID>TooGenericExceptionThrown:SafeLinearLayoutManagerTest.kt$SafeLinearLayoutManagerTest.ThrowingAdapter$throw RuntimeException(throwType)</ID>
+    <ID>TooGenericExceptionThrown:StreamsDataSource.kt$StreamsDataSource$throw Exception()</ID>
+    <ID>UnusedParameter:BookmarksViewModel.kt$BookmarksViewModel$enableIntegrity: Boolean</ID>
+    <ID>UnusedParameter:BookmarksViewModel.kt$BookmarksViewModel$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:ChannelPagerViewModel.kt$ChannelPagerViewModel$enableIntegrity: Boolean</ID>
+    <ID>UnusedParameter:ChannelPagerViewModel.kt$ChannelPagerViewModel$kickPublicApiHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:ChannelPagerViewModel.kt$ChannelPagerViewModel$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:ChannelPagerViewModel.kt$ChannelPagerViewModel$networkLibrary: String?</ID>
+    <ID>UnusedParameter:ChannelPagerViewModel.kt$ChannelPagerViewModel$notificationsEnabled: Boolean</ID>
+    <ID>UnusedParameter:ChannelPagerViewModel.kt$ChannelPagerViewModel$setting: Int</ID>
+    <ID>UnusedParameter:ChannelPagerViewModel.kt$ChannelPagerViewModel$userId: String?</ID>
+    <ID>UnusedParameter:ChannelVideosViewModel.kt$ChannelVideosViewModel$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:ChatAdapterUtils.kt$ChatAdapterUtils$image: Image</ID>
+    <ID>UnusedParameter:ChatAdapterUtils.kt$ChatAdapterUtils$redeemedChatMsg: String</ID>
+    <ID>UnusedParameter:ChatAdapterUtils.kt$ChatAdapterUtils$redeemedNoMsg: String</ID>
+    <ID>UnusedParameter:ChatReplayManager.kt$ChatReplayManager$position: Long? = null</ID>
+    <ID>UnusedParameter:ChatViewModel.kt$ChatViewModel$channelId: String?</ID>
+    <ID>UnusedParameter:ChatViewModel.kt$ChatViewModel$channelLogin: String?</ID>
+    <ID>UnusedParameter:ChatViewModel.kt$ChatViewModel$channelName: String?</ID>
+    <ID>UnusedParameter:ChatViewModel.kt$ChatViewModel$getCurrentSpeed: () -&gt; Float? = { 1.0f }</ID>
+    <ID>UnusedParameter:ChatViewModel.kt$ChatViewModel$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:ChatViewModel.kt$ChatViewModel$networkLibrary: String?</ID>
+    <ID>UnusedParameter:DownloadDialog.kt$DownloadDialog$currentPosition: Long = 0</ID>
+    <ID>UnusedParameter:DownloadViewModel.kt$DownloadViewModel$enableIntegrity: Boolean</ID>
+    <ID>UnusedParameter:DownloadViewModel.kt$DownloadViewModel$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:DownloadViewModel.kt$DownloadViewModel$playerType: String?</ID>
+    <ID>UnusedParameter:DownloadViewModel.kt$DownloadViewModel$randomDeviceId: Boolean?</ID>
+    <ID>UnusedParameter:DownloadViewModel.kt$DownloadViewModel$supportedCodecs: String?</ID>
+    <ID>UnusedParameter:DownloadViewModel.kt$DownloadViewModel$xDeviceId: String?</ID>
+    <ID>UnusedParameter:FollowedStreamsViewModel.kt$FollowedStreamsViewModel$showEmpty: Boolean</ID>
+    <ID>UnusedParameter:GamePagerViewModel.kt$GamePagerViewModel$enableIntegrity: Boolean</ID>
+    <ID>UnusedParameter:GamePagerViewModel.kt$GamePagerViewModel$filesDir: String</ID>
+    <ID>UnusedParameter:GamePagerViewModel.kt$GamePagerViewModel$kickPublicApiHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:GamePagerViewModel.kt$GamePagerViewModel$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:GamePagerViewModel.kt$GamePagerViewModel$networkLibrary: String?</ID>
+    <ID>UnusedParameter:GamePagerViewModel.kt$GamePagerViewModel$setting: Int</ID>
+    <ID>UnusedParameter:KickApiHelper.kt$KickApiHelper$includeToken: Boolean = false</ID>
+    <ID>UnusedParameter:KickPublicApiRepository.kt$KickPublicApiRepository$logins: List&lt;String&gt;? = null</ID>
+    <ID>UnusedParameter:KickSlashCommandDispatcher.kt$KickSlashCommandDispatcher$enableIntegrity: Boolean</ID>
+    <ID>UnusedParameter:KickSlashCommandDispatcher.kt$KickSlashCommandDispatcher$useApiChatMessages: Boolean</ID>
+    <ID>UnusedParameter:MainViewModel.kt$MainViewModel$accountId: String?</ID>
+    <ID>UnusedParameter:MainViewModel.kt$MainViewModel$accountLogin: String?</ID>
+    <ID>UnusedParameter:MainViewModel.kt$MainViewModel$enableIntegrity: Boolean</ID>
+    <ID>UnusedParameter:MainViewModel.kt$MainViewModel$gqlWebClientId: String?</ID>
+    <ID>UnusedParameter:MainViewModel.kt$MainViewModel$gqlWebToken: String?</ID>
+    <ID>UnusedParameter:MainViewModel.kt$MainViewModel$kickPublicApiHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:MainViewModel.kt$MainViewModel$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:Media3FragmentTest.kt$Media3FragmentTest.RecordingController$args: Bundle</ID>
+    <ID>UnusedParameter:Media3FragmentTest.kt$Media3FragmentTest.RecordingController$speed: Float</ID>
+    <ID>UnusedParameter:PlayerRepository.kt$PlayerRepository$channelLogin: String?</ID>
+    <ID>UnusedParameter:PlayerRepository.kt$PlayerRepository$emoteQuality: String</ID>
+    <ID>UnusedParameter:PlayerRepository.kt$PlayerRepository$enableIntegrity: Boolean</ID>
+    <ID>UnusedParameter:PlayerRepository.kt$PlayerRepository$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:PlayerRepository.kt$PlayerRepository$networkLibrary: String?</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$channelId: String?</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$enableIntegrity: Boolean</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$kickPublicApiHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$networkLibrary: String?</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$notificationsEnabled: Boolean</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$playerType: String?</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$setting: Int</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$startedAt: String?</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$supportedCodecs: String?</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$userId: String?</ID>
+    <ID>UnusedParameter:PlayerViewModel.kt$PlayerViewModel$videoId: String?</ID>
+    <ID>UnusedParameter:SettingsViewModel.kt$SettingsViewModel$kickPublicApiHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:SettingsViewModel.kt$SettingsViewModel$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedParameter:SettingsViewModel.kt$SettingsViewModel$networkLibrary: String?</ID>
+    <ID>UnusedParameter:VideoSearchViewModel.kt$VideoSearchViewModel$kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedPrivateMember:ChatReplayManager.kt$ChatReplayManager.Companion$private fun shouldInsertFragmentSpace(builder: StringBuilder, fragmentText: String, currentIsEmote: Boolean, previousWasEmote: Boolean): Boolean</ID>
+    <ID>UnusedPrivateMember:ChatViewModel.kt$ChatViewModel$private suspend fun onChatMessage(message: ChatMessage, networkLibrary: String?, isLoggedIn: Boolean, accountId: String?, channelId: String?)</ID>
+    <ID>UnusedPrivateMember:KickDailyRewardDialog.kt$KickDailyRewardDialog$private fun startCardEntrance(imageView: ImageView)</ID>
+    <ID>UnusedPrivateMember:KickRepository.kt$KickRepository$private fun extractKeySnippet(root: JsonElement?, targetKey: String): String</ID>
+    <ID>UnusedPrivateMember:KickRepository.kt$KickRepository$private fun officialGiftEventToKickMessage(event: KickOfficialChannelSubscriptionGiftsEvent): KickMessage</ID>
+    <ID>UnusedPrivateMember:MainActivity.kt$MainActivity$private fun restartActivity()</ID>
+    <ID>UnusedPrivateMember:VideoDownloadWorker.kt$VideoDownloadWorker$private fun formatIso8601Utc(timestampMs: Long): String</ID>
+    <ID>UnusedPrivateProperty:ChannelClipsViewModel.kt$ChannelClipsViewModel$@param:ApplicationContext private val applicationContext: Context</ID>
+    <ID>UnusedPrivateProperty:ChannelSuggestedDataSource.kt$ChannelSuggestedDataSource$private val enableIntegrity: Boolean</ID>
+    <ID>UnusedPrivateProperty:ChannelSuggestedDataSource.kt$ChannelSuggestedDataSource$private val kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedPrivateProperty:ChannelSuggestedDataSource.kt$ChannelSuggestedDataSource$private val networkLibrary: String?</ID>
+    <ID>UnusedPrivateProperty:ChannelVideosViewModel.kt$ChannelVideosViewModel$@param:ApplicationContext private val applicationContext: Context</ID>
+    <ID>UnusedPrivateProperty:ChatFragment.kt$ChatFragment$val metadata = buildList { if (reward.isUserInputRequired == true) add(getString(R.string.channel_points_reward_input_required)) if (reward.isEnabled == false) add(getString(R.string.channel_points_reward_disabled)) }.joinToString(" • ")</ID>
+    <ID>UnusedPrivateProperty:ChatReplayManager.kt$ChatReplayManager$private val enableIntegrity: Boolean</ID>
+    <ID>UnusedPrivateProperty:ChatReplayManager.kt$ChatReplayManager$private val json: Json</ID>
+    <ID>UnusedPrivateProperty:ChatReplayManager.kt$ChatReplayManager$private val kickWebHeaders: Map&lt;String, String&gt;</ID>
+    <ID>UnusedPrivateProperty:ChatReplayManager.kt$ChatReplayManager$private val networkLibrary: String?</ID>
+    <ID>UnusedPrivateProperty:ChatReplayManager.kt$ChatReplayManager$private val videoId: String</ID>
+    <ID>UnusedPrivateProperty:ChatReplayManager.kt$ChatReplayManager.Companion$private const val PRELOAD_MAX_MESSAGES = 200</ID>
+    <ID>UnusedPrivateProperty:ChatReplayManager.kt$ChatReplayManager.Companion$private const val PRELOAD_WINDOW_MS = 180_000L</ID>
+    <ID>UnusedPrivateProperty:ChatViewModel.kt$ChatViewModel$private val kickReplayPreloadFallbackWindowsMs = listOf( 30L * 60L * 1000L, 60L * 60L * 1000L, 3L * 60L * 60L * 1000L, 6L * 60L * 60L * 1000L, )</ID>
+    <ID>UnusedPrivateProperty:ChatViewModel.kt$ChatViewModel$private val kickReplyThreadHistoryWindowMs = 6L * 60L * 60L * 1000L</ID>
+    <ID>UnusedPrivateProperty:ChatViewModel.kt$ChatViewModel$private val rewardList = mutableListOf&lt;ChatMessage&gt;()</ID>
+    <ID>UnusedPrivateProperty:ChatViewModel.kt$ChatViewModel$val animateGifs = applicationContext.prefs().getBoolean(AppConstants.ANIMATED_EMOTES, true)</ID>
+    <ID>UnusedPrivateProperty:ChatViewModel.kt$ChatViewModel.Companion$private var savedEmoteSets: List&lt;String&gt;? = null</ID>
+    <ID>UnusedPrivateProperty:ChatViewModel.kt$ChatViewModel.Companion$private var savedUserEmotes: List&lt;ChatEmote&gt;? = null</ID>
+    <ID>UnusedPrivateProperty:ClipTimelineView.kt$ClipTimelineView$private val playheadWidthPx = dp(3f)</ID>
+    <ID>UnusedPrivateProperty:FollowMediaFragment.kt$FollowMediaFragment$val navController = findNavController()</ID>
+    <ID>UnusedPrivateProperty:FollowPagerFragment.kt$FollowPagerFragment$val navController = findNavController()</ID>
+    <ID>UnusedPrivateProperty:FollowedLiveStreamsRepository.kt$FollowedLiveStreamsRepository.Companion$private const val USER_LOOKUP_BATCH_SIZE = 100</ID>
+    <ID>UnusedPrivateProperty:GameClipsViewModel.kt$GameClipsViewModel$@param:ApplicationContext private val applicationContext: Context</ID>
+    <ID>UnusedPrivateProperty:GameClipsViewModel.kt$GameClipsViewModel$val selectedLanguages = filter?.languages ?: emptyArray()</ID>
+    <ID>UnusedPrivateProperty:GameStreamsDataSource.kt$GameStreamsDataSource$private val gqlQueryLanguages: List&lt;Language&gt;?</ID>
+    <ID>UnusedPrivateProperty:GamesViewModel.kt$GamesViewModel$@ApplicationContext applicationContext: Context</ID>
+    <ID>UnusedPrivateProperty:IvsPlayerFragment.kt$IvsPlayerFragment$val renderRes = downloadRes</ID>
+    <ID>UnusedPrivateProperty:KickRepository.kt$KickRepository$private val pinnedDebugTag = "KickPinnedDebug"</ID>
+    <ID>UnusedPrivateProperty:Media3Fragment.kt$Media3Fragment$val catchupEnabled = if (isKickStream) { prefs.getBoolean(AppConstants.PLAYER_IVS_LATENCY_CATCHUP, true) } else { true }</ID>
+    <ID>UnusedPrivateProperty:Media3Fragment.kt$Media3Fragment$val renderRes = downloadRes</ID>
+    <ID>UnusedPrivateProperty:MultiPovViewModel.kt$MultiPovViewModel$@ApplicationContext private val context: Context</ID>
+    <ID>UnusedPrivateProperty:MultiPovViewModel.kt$MultiPovViewModel$private val trustManager: X509TrustManager?</ID>
+    <ID>UnusedPrivateProperty:PlayerRepository.kt$private val SETTINGS_URL_REGEX = Regex("https://[\\w.]+/config/settings\\..+?\\.js")</ID>
+    <ID>UnusedPrivateProperty:PlayerViewModel.kt$PlayerViewModel$private val shownNotificationsRepository: ShownNotificationsRepository</ID>
+    <ID>UnusedPrivateProperty:SettingsViewModel.kt$SettingsViewModel$private val cronetEngine: Lazy&lt;CronetEngine&gt;?</ID>
+    <ID>UnusedPrivateProperty:SettingsViewModel.kt$SettingsViewModel$private val cronetExecutor: ExecutorService</ID>
+    <ID>UnusedPrivateProperty:SettingsViewModel.kt$SettingsViewModel$private val httpEngine: Lazy&lt;HttpEngine&gt;?</ID>
+    <ID>UnusedPrivateProperty:StackableSkipTest.kt$StackableSkipTest$i</ID>
+    <ID>UnusedPrivateProperty:TextWithShadow.kt$TextWithShadow$i</ID>
+    <ID>UnusedPrivateProperty:VideoDownloadWorker.kt$VideoDownloadWorker$val kickPublicApiHeaders = KickApiHelper.getKickWebHeaders(context)</ID>
+    <ID>UnusedPrivateProperty:VideoDownloadWorker.kt$VideoDownloadWorker$val kickWebHeaders = KickApiHelper.getKickWebHeaders(context, true)</ID>
+    <ID>UnusedPrivateProperty:VideoDownloadWorker.kt$VideoDownloadWorker$val useWebp = context.prefs().getBoolean(AppConstants.CHAT_USE_WEBP, true)</ID>
+    <ID>UseCheckOrError:AuthRepository.kt$AuthRepository$throw IllegalStateException("HttpEngine is not available")</ID>
+    <ID>UseCheckOrError:LoginActivity.kt$LoginActivity$throw IllegalStateException("missing access token")</ID>
+    <ID>UseCheckOrError:LoginActivity.kt$LoginActivity$throw IllegalStateException("missing kick user")</ID>
+    <ID>UseCheckOrError:LoginActivity.kt$LoginActivity$throw IllegalStateException("missing scopes")</ID>
+    <ID>UseCheckOrError:LoginActivity.kt$LoginActivity$throw IllegalStateException("unexpected credential type: ${credential.type}")</ID>
+    <ID>UseCheckOrError:MainViewModel.kt$MainViewModel$throw IllegalStateException("401")</ID>
+    <ID>UseCheckOrError:SettingsViewModel.kt$SettingsViewModel$throw IllegalStateException("database file missing")</ID>
+    <ID>UseCheckOrError:SettingsViewModel.kt$SettingsViewModel$throw IllegalStateException("preferences file missing")</ID>
+    <ID>UseCheckOrError:StreamDownloadWorker.kt$StreamDownloadWorker$throw IllegalStateException("HLS playlist is encrypted (#EXT-X-KEY)")</ID>
+    <ID>UseRequire:AuthRepository.kt$AuthRepository$throw IllegalArgumentException("Kick OAuth backend URL must use HTTPS")</ID>
+    <ID>UseRequire:GridAutofitLayoutManager.kt$GridAutofitLayoutManager$throw IllegalArgumentException("Width should be more than 0. Provided $width")</ID>
+    <ID>UseRequire:ReelStripBuilder.kt$ReelStripBuilder$throw IllegalArgumentException("[buildFixedReelStrip] Unknown winningRewardId: $winningRewardId")</ID>
+    <ID>UseRequire:ReelStripBuilder.kt$ReelStripBuilder$throw IllegalArgumentException("[buildFixedReelStrip] rewards must not be empty")</ID>
+    <ID>VariableNaming:ChatViewModel.kt$ChatViewModel$val ChatBadges = mutableListOf&lt;ChatBadge&gt;()</ID>
+    <ID>VariableNaming:KickRepository.kt$KickRepository$private val BADGE_SUFFIX_BADGES_REGEX = Regex("_badges?$")</ID>
+    <ID>VariableNaming:KickRepository.kt$KickRepository$private val BADGE_SUFFIX_BADGE_DIGITS_REGEX = Regex("_badge_?\\d*$")</ID>
+    <ID>VariableNaming:KickRepository.kt$KickRepository$private val BADGE_SUFFIX_DIGITS_REGEX = Regex("_\\d+$")</ID>
+    <ID>VariableNaming:KickRepository.kt$KickRepository$private val BADGE_SUFFIX_V_DIGITS_REGEX = Regex("_v\\d+$")</ID>
+    <ID>VariableNaming:KickRepository.kt$KickRepository$private val KICK_CHANNEL_API_REFERER_REGEX = Regex("""https://kick\.com/api/v\d+/channels/([^/?]+)/""")</ID>
+    <ID>VariableNaming:KickRepository.kt$KickRepository$private val ROOM_STATE_KEY_NORMALIZE_REGEX = Regex("[^a-z0-9]")</ID>
+    <ID>VariableNaming:KickRepository.kt$KickRepository$private val WHITESPACE_COLLAPSE_REGEX = Regex("\\s+")</ID>
+    <ID>VariableNaming:PlayerRepository.kt$PlayerRepository$private val STV_CACHE_MAX_ENTRIES = 32</ID>
+    <ID>VariableNaming:PlayerRepository.kt$PlayerRepository$private val STV_EMOTE_SET_CACHE_TTL_MS = 60L * 60 * 1000 // channel emote set</ID>
+    <ID>VariableNaming:PlayerRepository.kt$PlayerRepository$private val STV_GLOBAL_CACHE_TTL_MS = 6L * 60 * 60 * 1000 // global set changes rarely</ID>
+    <ID>VariableNaming:PlayerRepository.kt$PlayerRepository$private val STV_LOOKUP_CACHE_TTL_MS = 10L * 60 * 1000 // style / presence lookups</ID>
+    <ID>VariableNaming:StreamDownloadWorker.kt$StreamDownloadWorker$val ChatBadges = mutableListOf&lt;ChatBadge&gt;()</ID>
+  </CurrentIssues>
+</SmellBaseline>

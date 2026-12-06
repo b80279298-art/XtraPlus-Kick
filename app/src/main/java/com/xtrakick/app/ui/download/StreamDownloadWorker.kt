@@ -1,0 +1,1138 @@
+package com.xtrakick.app.ui.download
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.ContentResolver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.net.http.HttpEngine
+import android.os.Build
+import android.os.ext.SdkExtensions
+import android.provider.DocumentsContract
+import android.util.Base64
+import android.util.JsonReader
+import android.util.JsonToken
+import android.util.JsonWriter
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import androidx.hilt.work.HiltWorker
+import androidx.work.CoroutineWorker
+import androidx.work.ForegroundInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import com.xtrakick.app.R
+import com.xtrakick.app.model.chat.Emote
+import com.xtrakick.app.model.chat.ChatBadge
+import com.xtrakick.app.model.chat.ChatEmote
+import com.xtrakick.app.model.ui.OfflineVideo
+import com.xtrakick.app.repository.KickRepository
+import com.xtrakick.app.repository.OfflineRepository
+import com.xtrakick.app.repository.PlayerRepository
+import com.xtrakick.app.ui.main.MainActivity
+import com.xtrakick.app.util.AppConstants
+import com.xtrakick.app.util.NetworkUtils
+import com.xtrakick.app.util.KickApiHelper
+import com.xtrakick.app.util.chat.ChatUtils
+import com.xtrakick.app.util.chat.KickCentrifugoChatWebSocket
+import com.xtrakick.app.util.DiagnosticLogger
+import org.json.JSONObject
+import com.xtrakick.app.util.hasPersistedUriPermission
+import com.xtrakick.app.util.m3u8.PlaylistUtils
+import com.xtrakick.app.util.DownloadStorage
+import com.xtrakick.app.util.SafStorageUtils
+import com.xtrakick.app.util.getProxyPassword
+import com.xtrakick.app.util.prefs
+import dagger.Lazy
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import okhttp3.Credentials
+import com.xtrakick.app.util.NetworkUtils.useCancellable
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.chromium.net.CronetEngine
+import java.io.BufferedWriter
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.util.concurrent.ExecutorService
+import javax.inject.Inject
+import javax.net.ssl.X509TrustManager
+
+import kotlin.math.max
+
+internal fun selectStreamQualityUrl(qualities: Map<String, String>, requestedQuality: String?): String? {
+    qualities[requestedQuality]?.let { return it }
+    val resolution = requestedQuality?.substringBefore('p')?.toIntOrNull()
+        ?: return qualities.values.firstOrNull()
+    val fps = requestedQuality.substringAfter('p', "").takeWhile { it.isDigit() }.toIntOrNull() ?: 30
+    val videoQualities = qualities.entries.mapNotNull { (quality, url) ->
+        val height = quality.substringBefore('p').toIntOrNull() ?: return@mapNotNull null
+        val frameRate = quality.substringAfter('p', "").takeWhile { it.isDigit() }.toIntOrNull() ?: 30
+        Triple(height, frameRate, url)
+    }
+    return videoQualities.firstOrNull { (height, frameRate, _) -> height < resolution || height == resolution && frameRate <= fps }?.third
+        ?: videoQualities.lastOrNull()?.third
+        ?: qualities.values.firstOrNull()
+}
+
+@HiltWorker
+class StreamDownloadWorker @AssistedInject constructor(
+    @Assisted private val context: Context,
+    @Assisted parameters: WorkerParameters,
+) : CoroutineWorker(context, parameters) {
+
+    @Inject
+    @JvmField
+    var httpEngine: Lazy<HttpEngine>? = null
+
+    @Inject
+    @JvmField
+    var cronetEngine: Lazy<CronetEngine>? = null
+
+    @Inject
+    lateinit var cronetExecutor: ExecutorService
+
+    @Inject
+    lateinit var okHttpClient: OkHttpClient
+
+    @Inject
+    @JvmField
+    var trustManager: X509TrustManager? = null
+
+    @Inject
+    lateinit var kickRepository: KickRepository
+
+    @Inject
+    lateinit var playerRepository: PlayerRepository
+
+    @Inject
+    lateinit var offlineRepository: OfflineRepository
+
+    private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    private lateinit var offlineVideo: OfflineVideo
+    private var chatReadJob: kotlinx.coroutines.Job? = null
+    private var chatScope: CoroutineScope? = null
+    private var kickChatWebSocket: KickCentrifugoChatWebSocket? = null
+    private var chatFileWriter: BufferedWriter? = null
+    private var chatPosition: Long = 0
+
+    override suspend fun doWork(): Result {
+        val firstVideo = offlineRepository.getVideoById(inputData.getInt(KEY_VIDEO_ID, 0)) ?: return Result.failure()
+        offlineVideo = firstVideo
+        try {
+            setProgress(workDataOf(KEY_VIDEO_ID to firstVideo.id))
+            offlineRepository.updateStatus(offlineVideo.apply { status = OfflineVideo.STATUS_WAITING_FOR_STREAM })
+        notificationManager.notify(firstVideo.id, createForegroundInfo(false, firstVideo).notification)
+        val path = offlineVideo.downloadPath!!
+        if (path.toUri().scheme == ContentResolver.SCHEME_CONTENT &&
+            !context.hasPersistedUriPermission(path, read = true, write = true)) {
+            DiagnosticLogger.e("StreamDownloadWorker", "Shared directory permission missing or revoked for $path")
+            offlineRepository.updateStatus(offlineVideo.apply { status = OfflineVideo.STATUS_BLOCKED })
+            return Result.failure()
+        }
+        val channelLogin = offlineVideo.channelLogin!!
+        val quality = offlineVideo.quality
+        val offlineCheck = max(context.prefs().getString(AppConstants.DOWNLOAD_STREAM_OFFLINE_CHECK, "10")?.toLongOrNull() ?: 10L, 2L) * 1000L
+        val startWait = (context.prefs().getString(AppConstants.DOWNLOAD_STREAM_START_WAIT, "120")?.toLongOrNull())?.times(60000L)
+        val endWait = (context.prefs().getString(AppConstants.DOWNLOAD_STREAM_END_WAIT, "15")?.toLongOrNull())?.times(60000L)
+        val proxyHost = context.prefs().getString(AppConstants.PROXY_HOST, null)
+        val proxyPort = context.prefs().getString(AppConstants.PROXY_PORT, null)?.toIntOrNull()
+        val proxyMultivariantPlaylist = context.prefs().getBoolean(AppConstants.PROXY_MULTIVARIANT_PLAYLIST, false)
+        val networkLibrary = context.prefs().getString(AppConstants.NETWORK_LIBRARY, "OkHttp")
+        val http = NetworkUtils.resolveHttpEngine(networkLibrary, httpEngine)
+        val cronet = NetworkUtils.resolveCronetEngine(networkLibrary, cronetEngine)
+        val proxyUser = context.prefs().getString(AppConstants.PROXY_USER, null)
+        val proxyPassword = context.getProxyPassword()
+        var playlistUrl = kickRepository.getChannel(channelLogin)
+            .let { kickRepository.getPlayableUrl(it) }
+            ?: return Result.retry()
+        var loop = true
+        var startTime = System.currentTimeMillis()
+        var endTime = startWait?.let { System.currentTimeMillis() + it }
+        while (loop) {
+            if (isStopped) {
+                offlineRepository.updateStatus(offlineVideo.apply { status = OfflineVideo.STATUS_PENDING })
+                return Result.failure()
+            }
+            val playlist = when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7 &&
+                    http is HttpEngine -> {
+                    val response = NetworkUtils.downloadHttpEngine(http, playlistUrl, cronetExecutor)
+                    if (response.first.httpStatusCode in 200..299) {
+                        String(response.second)
+                    } else null
+                }
+                cronet != null -> {
+                    val response = NetworkUtils.downloadCronet(cronet, playlistUrl, cronetExecutor)
+                    if (response.first.httpStatusCode in 200..299) {
+                        response.second.toString(Charsets.UTF_8)
+                    } else null
+                }
+                else -> {
+                    okHttpClient.newCall(Request.Builder().url(playlistUrl).build()).execute().use { response ->
+                        if (response.isSuccessful) {
+                            response.body.string()
+                        } else null
+                    }
+                }
+            }
+            if (!playlist.isNullOrBlank()) {
+                val map = PlaylistUtils.parseVariantUrls(playlist, playlistUrl)
+                    .map { it.key.first to it.value }
+                    .toMap()
+                if (map.isNotEmpty()) {
+                    val mediaPlaylistUrl = selectStreamQualityUrl(map, quality)!!
+                    val url = if (proxyMultivariantPlaylist && !proxyHost.isNullOrBlank() && proxyPort != null) {
+                        val url = playlistUrl
+                        val newPlaylist = okHttpClient.newBuilder().apply {
+                            if (proxyMultivariantPlaylist) {
+                                proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress(proxyHost, proxyPort)))
+                                if (!proxyUser.isNullOrBlank() && !proxyPassword.isNullOrBlank()) {
+                                    proxyAuthenticator { _, response ->
+                                        response.request.newBuilder().header("Proxy-Authorization", Credentials.basic(proxyUser, proxyPassword)).build()
+                                    }
+                                }
+                            }
+                        }.build().newCall(Request.Builder().url(url).build()).execute().use { response ->
+                            response.body.string()
+                        }
+
+                        val newMap = PlaylistUtils.parseVariantUrls(newPlaylist, url)
+                            .map { it.key.first to it.value }
+                            .toMap()
+                        if (newMap.isNotEmpty()) {
+                            selectStreamQualityUrl(newMap, quality)!!
+                        } else mediaPlaylistUrl
+                    } else {
+                        mediaPlaylistUrl
+                    }
+                    val done = offlineRepository.withVideoFiles(offlineVideo, wait = true) { current ->
+                        offlineVideo = current
+                        offlineRepository.updateStatus(offlineVideo.apply { status = OfflineVideo.STATUS_DOWNLOADING })
+                        runCatching { setForeground(createForegroundInfo(true, firstVideo)) }
+                            .onFailure { notificationManager.notify(firstVideo.id, createForegroundInfo(true, firstVideo).notification) }
+                        val completed = try {
+                            download(channelLogin, url, path)
+                        } finally {
+                            stopChatRecording()
+                        }
+                        if (completed) {
+                            if (offlineVideo.downloadChat && !offlineVideo.chatUrl.isNullOrBlank()) {
+                                val chatUrl = offlineVideo.chatUrl!!
+                                val isShared = chatUrl.toUri().scheme == ContentResolver.SCHEME_CONTENT
+                                if (isShared) {
+                                    context.contentResolver.openFileDescriptor(chatUrl.toUri(), "rw")!!.use {
+                                        FileOutputStream(it.fileDescriptor).use { output ->
+                                            output.channel.truncate(offlineVideo.chatBytes)
+                                        }
+                                    }
+                                } else {
+                                    FileOutputStream(chatUrl, true).use { output ->
+                                        output.channel.truncate(offlineVideo.chatBytes)
+                                    }
+                                }
+                                if (isShared) {
+                                    context.contentResolver.openOutputStream(chatUrl.toUri(), "wa")!!.bufferedWriter()
+                                } else {
+                                    FileOutputStream(chatUrl, true).bufferedWriter()
+                                }.use { fileWriter ->
+                                    fileWriter.write("}")
+                                }
+                            }
+                            offlineRepository.updateStatus(offlineVideo.apply { status = OfflineVideo.STATUS_DOWNLOADED })
+                        }
+                        completed
+                    } ?: return Result.failure()
+                    if (done) {
+                        if (endWait == null || endWait > 0) {
+                            val newId = offlineRepository.saveVideo(OfflineVideo(
+                                channelId = offlineVideo.channelId,
+                                channelLogin = offlineVideo.channelLogin,
+                                channelName = offlineVideo.channelName,
+                                channelLogo = offlineVideo.channelLogo,
+                                downloadPath = offlineVideo.downloadPath,
+                                status = OfflineVideo.STATUS_WAITING_FOR_STREAM,
+                                quality = offlineVideo.quality,
+                                downloadChat = offlineVideo.downloadChat,
+                                downloadChatEmotes = offlineVideo.downloadChatEmotes,
+                                live = true
+                            ))
+                            val newVideo = offlineRepository.getVideoById(newId.toInt())!!
+                            offlineVideo = newVideo
+                            setProgress(workDataOf(KEY_VIDEO_ID to newVideo.id))
+                        }
+                    } else {
+                        offlineRepository.updateStatus(offlineVideo.apply { status = OfflineVideo.STATUS_WAITING_FOR_STREAM })
+                    }
+                    notificationManager.notify(firstVideo.id, createForegroundInfo(false, firstVideo).notification)
+                    endTime = endWait?.let { System.currentTimeMillis() + it }
+                    if (endWait == null || endWait > 0) {
+                        playlistUrl = kickRepository.getChannel(channelLogin)
+                            .let { kickRepository.getPlayableUrl(it) }
+                            ?: return Result.retry()
+                    }
+                }
+            }
+            val currentTime = System.currentTimeMillis()
+            if (endTime == null || currentTime < endTime) {
+                val timeTaken = currentTime - startTime
+                if (timeTaken < offlineCheck) {
+                    delay(offlineCheck - timeTaken)
+                }
+                startTime = System.currentTimeMillis()
+            } else {
+                loop = false
+            }
+        }
+        return Result.success()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Log.e("StreamDownloadWorker", "Stream download failed: ${e.message}", e)
+            DiagnosticLogger.e("StreamDownloadWorker", "Stream download failed: ${e.message}", e)
+            runCatching {
+                offlineRepository.updateStatus(offlineVideo.apply { status = OfflineVideo.STATUS_PENDING })
+            }
+            return Result.failure()
+        }
+    }
+
+    @Suppress("UNUSED_EXPRESSION", "UNREACHABLE_CODE")
+    private suspend fun download(channelLogin: String, sourceUrl: String, path: String): Boolean {
+        val isShared = path.toUri().scheme == ContentResolver.SCHEME_CONTENT
+        val liveCheck = max(context.prefs().getString(AppConstants.DOWNLOAD_STREAM_LIVE_CHECK, "2")?.toLongOrNull() ?: 2L, 2L) * 1000L
+        val downloadDate = System.currentTimeMillis()
+        var startTime = System.currentTimeMillis()
+        var lastUrl = offlineVideo.lastSegmentUrl
+        var initSegmentUri: String? = null
+        val networkLibrary = context.prefs().getString(AppConstants.NETWORK_LIBRARY, "OkHttp")
+        val http = NetworkUtils.resolveHttpEngine(networkLibrary, httpEngine)
+        val cronet = NetworkUtils.resolveCronetEngine(networkLibrary, cronetEngine)
+        val playlist = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7 &&
+                http is HttpEngine -> {
+                val response = NetworkUtils.downloadHttpEngine(http, sourceUrl, cronetExecutor)
+                if (response.first.httpStatusCode in 200..299) {
+                    try {
+                        response.second.inputStream().use {
+                            PlaylistUtils.parseMediaPlaylist(it)
+                        }
+                    } catch (e: Exception) {
+                        return true
+                    }
+                } else {
+                    return false
+                }
+            }
+            cronet != null -> {
+                val response = NetworkUtils.downloadCronet(cronet, sourceUrl, cronetExecutor)
+                if (response.first.httpStatusCode in 200..299) {
+                    try {
+                        (response.second).inputStream().use {
+                            PlaylistUtils.parseMediaPlaylist(it)
+                        }
+                    } catch (e: Exception) {
+                        return true
+                    }
+                } else {
+                    return false
+                }
+            }
+            else -> {
+                okHttpClient.newCall(Request.Builder().url(sourceUrl).build()).execute().use { response ->
+                    if (response.isSuccessful) {
+                        try {
+                            response.body.byteStream().use {
+                                PlaylistUtils.parseMediaPlaylist(it)
+                            }
+                        } catch (e: Exception) {
+                            return true
+                        }
+                    } else {
+                        return false
+                    }
+                }
+            }
+        }
+        if (playlist.encrypted) {
+            Log.e(TAG, "Aborting live recording: playlist is HLS-encrypted (#EXT-X-KEY); recorded segments would be unplayable")
+            throw IllegalStateException("HLS playlist is encrypted (#EXT-X-KEY)")
+        }
+        val firstUrls = if (playlist.segments.isNotEmpty()) {
+            val urls = playlist.segments.takeLastWhile { it.uri != lastUrl }
+            val streamStartTime = urls.firstOrNull()?.programDateTime
+            if (offlineVideo.downloadChat && !streamStartTime.isNullOrBlank()) {
+                startChatJob(channelLogin, path, downloadDate, streamStartTime)
+            }
+            initSegmentUri = playlist.initSegmentUri
+            urls.map { it.uri }
+        } else {
+            return false
+        }
+        val videoFileUri = if (!offlineVideo.url.isNullOrBlank()) {
+            val fileUri = offlineVideo.url!!
+            if (isShared) {
+                context.contentResolver.openFileDescriptor(fileUri.toUri(), "rw")!!.use {
+                    FileOutputStream(it.fileDescriptor).use { output ->
+                        output.channel.truncate(offlineVideo.bytes)
+                    }
+                }
+            } else {
+                FileOutputStream(fileUri, true).use { output ->
+                    output.channel.truncate(offlineVideo.bytes)
+                }
+            }
+            fileUri
+        } else {
+            val ext = firstUrls.first().substringAfterLast(".").substringBefore("?").takeIf { it.isNotBlank() } ?: "mp4"
+            val fileName = DownloadStorage.singleFileNameFor(offlineVideo, ext)
+            val fileUri = if (isShared) {
+                val dirDoc = DownloadStorage.containerDoc(context, path.toUri(), offlineVideo)
+                SafStorageUtils.getOrCreateFileInDir(dirDoc, fileName, "video/mp4").toString()
+            } else {
+                val dir = DownloadStorage.containerFile(path, offlineVideo)
+                "$dir${File.separator}$fileName"
+            }
+            val initSegmentBytes = initSegmentUri?.let {
+                when {
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7 &&
+                        http is HttpEngine -> {
+                        val response = NetworkUtils.downloadHttpEngine(http, it, cronetExecutor)
+                        if (isShared) {
+                            context.contentResolver.openOutputStream(fileUri.toUri(), "wa")!!.use {
+                                it.write(response.second)
+                            }
+                        } else {
+                            FileOutputStream(fileUri, true).use {
+                                it.write(response.second)
+                            }
+                        }
+                        response.second.size.toLong()
+                    }
+                    cronet != null -> {
+                        val response = NetworkUtils.downloadCronet(cronet, it, cronetExecutor).let { result ->
+                            check(result.first.httpStatusCode in 200..299) { "Segment request failed (${result.first.httpStatusCode})" }
+                            result.second
+                        }
+                        if (isShared) {
+                            context.contentResolver.openOutputStream(fileUri.toUri(), "wa")!!.use {
+                                it.write(response)
+                            }
+                        } else {
+                            FileOutputStream(fileUri, true).use {
+                                it.write(response)
+                            }
+                        }
+                        response.size.toLong()
+                    }
+                    else -> {
+                        okHttpClient.newCall(Request.Builder().url(it).build()).execute().use { response ->
+                            if (isShared) {
+                                context.contentResolver.openOutputStream(fileUri.toUri(), "wa")!!
+                            } else {
+                                FileOutputStream(fileUri, true)
+                            }.use { outputStream ->
+                                response.body.byteStream().use { inputStream ->
+                                    inputStream.copyTo(outputStream)
+                                }
+                            }
+                            response.body.contentLength()
+                        }
+                    }
+                }
+            }
+            offlineRepository.updateRecordingFile(offlineVideo.apply {
+                url = fileUri
+                initSegmentBytes?.let { bytes += it }
+            })
+            if (offlineVideo.name.isNullOrBlank()) {
+                val channel = runCatching { kickRepository.getChannel(channelLogin, forceRefresh = true) }.getOrNull()
+                val livestream = channel?.livestream
+                if (livestream != null) {
+                    val streamId = livestream.id?.toString()
+                    val thumbUrl = livestream.thumbnail?.src
+                    val downloadedThumbnail = if (!streamId.isNullOrBlank() && !thumbUrl.isNullOrBlank()) {
+                        val filesDir = context.filesDir.path
+                        File(filesDir, "thumbnails").mkdirs()
+                        val filePath = filesDir + File.separator + "thumbnails" + File.separator + streamId
+                        runCatching {
+                            val (status, bytes) = NetworkUtils.fetchBytesRaw(
+                                httpEngine = httpEngine,
+                                cronetEngine = cronetEngine,
+                                executor = cronetExecutor,
+                                okHttp = okHttpClient,
+                                networkLibrary = networkLibrary,
+                                url = thumbUrl,
+                            )
+                            if (status in 200..299) {
+                                FileOutputStream(filePath).use { it.write(bytes) }
+                            }
+                        }
+                        filePath
+                    } else null
+                    offlineRepository.updateStreamMetadata(offlineVideo.apply {
+                        name = livestream.title ?: channelLogin
+                        thumbnail = downloadedThumbnail
+                        gameId = livestream.category?.id?.toString()
+                        gameSlug = livestream.category?.slug
+                        gameName = livestream.category?.name
+                        uploadDate = livestream.createdAt?.let { KickApiHelper.parseIso8601DateUTC(it) }
+                    })
+                }
+            }
+            fileUri
+        }
+        val requestSemaphore = Semaphore(context.prefs().getInt(AppConstants.DOWNLOAD_CONCURRENT_LIMIT, 10).coerceIn(1, 32))
+        if (isShared) {
+            context.contentResolver.openOutputStream(videoFileUri.toUri(), "wa")!!
+        } else {
+            FileOutputStream(videoFileUri, true)
+        }.use { outputStream ->
+            val firstCount = MutableStateFlow(0)
+            val firstJobs = coroutineScope {
+                firstUrls.mapIndexed { id, segmentUrl ->
+                    launch(start = CoroutineStart.UNDISPATCHED) {
+                        requestSemaphore.withPermit {
+                            when {
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                    SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7 &&
+                                    http is HttpEngine -> {
+                                    val response = NetworkUtils.downloadHttpEngine(http, segmentUrl, cronetExecutor)
+                                    check(response.first.httpStatusCode in 200..299) { "Segment request failed (${response.first.httpStatusCode})" }
+                                    firstCount.first { it == id }
+                                    outputStream.write(response.second)
+                                    offlineRepository.updateRecordingProgress(offlineVideo.apply {
+                                        bytes += response.second.size
+                                        chatBytes = chatPosition
+                                        lastSegmentUrl = segmentUrl
+                                    })
+                                }
+                                cronet != null -> {
+                                    val response = NetworkUtils.downloadCronet(cronet, segmentUrl, cronetExecutor).let { result ->
+                                        check(result.first.httpStatusCode in 200..299) { "Segment request failed (${result.first.httpStatusCode})" }
+                                        result.second
+                                    }
+                                    firstCount.first { it == id }
+                                    outputStream.write(response)
+                                    offlineRepository.updateRecordingProgress(offlineVideo.apply {
+                                        bytes += response.size
+                                        chatBytes = chatPosition
+                                        lastSegmentUrl = segmentUrl
+                                    })
+                                }
+                                else -> {
+                                    okHttpClient.newCall(Request.Builder().url(segmentUrl).build()).useCancellable { response ->
+                                        check(response.isSuccessful) { "Segment request failed (${response.code})" }
+                                        firstCount.first { it == id }
+                                        val writtenBytes = response.body.byteStream().use { inputStream ->
+                                            inputStream.copyTo(outputStream)
+                                        }
+                                        offlineRepository.updateRecordingProgress(offlineVideo.apply {
+                                            bytes += writtenBytes
+                                            chatBytes = chatPosition
+                                            lastSegmentUrl = segmentUrl
+                                        })
+                                    }
+                                }
+                            }
+                            lastUrl = segmentUrl
+                            firstCount.update { it + 1 }
+                        }
+                    }
+                }
+            }
+            firstJobs.joinAll()
+            var playlistFailures = 0
+            while (true) {
+                val playlist = try {
+                    val bytes = when {
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                            SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7 &&
+                            http is HttpEngine -> {
+                            val response = NetworkUtils.downloadHttpEngine(http, sourceUrl, cronetExecutor)
+                            check(response.first.httpStatusCode in 200..299) { "Live playlist HTTP ${response.first.httpStatusCode}" }
+                            response.second
+                        }
+                        cronet != null -> {
+                            val response = NetworkUtils.downloadCronet(cronet, sourceUrl, cronetExecutor)
+                            check(response.first.httpStatusCode in 200..299) { "Live playlist HTTP ${response.first.httpStatusCode}" }
+                            response.second
+                        }
+                        else -> okHttpClient.newCall(Request.Builder().url(sourceUrl).build()).useCancellable { response ->
+                            check(response.isSuccessful) { "Live playlist HTTP ${response.code}" }
+                            response.body.bytes()
+                        }
+                    }
+                    val refreshed = bytes.inputStream().use(PlaylistUtils::parseMediaPlaylist)
+                    check(refreshed.segments.isNotEmpty() || refreshed.end) { "Empty live playlist" }
+                    playlistFailures = 0
+                    refreshed
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    playlistFailures++
+                    if (playlistFailures >= 5) {
+                        val channel = try {
+                            kickRepository.getChannel(channelLogin, prefetchBadgeCatalog = false, forceRefresh = true)
+                        } catch (confirmationError: Exception) {
+                            if (confirmationError is CancellationException) throw confirmationError
+                            throw error
+                        }
+                        if (channel.livestream == null) return true
+                        throw error
+                    }
+                    delay((liveCheck * (1L shl (playlistFailures - 1))).coerceAtMost(30_000L))
+                    continue
+                }
+                if (playlist.encrypted) {
+                    // Stream switched to encrypted variants mid-recording: stop cleanly rather
+                    // than appending ciphertext that would never play back.
+                    Log.e(TAG, "Live stream became HLS-encrypted mid-recording (#EXT-X-KEY); stopping capture")
+                    return true
+                }
+                if (playlist.segments.isNotEmpty()) {
+                    val urls = playlist.segments.map { it.uri }.takeLastWhile { it != lastUrl }
+                    val count = MutableStateFlow(0)
+                    val jobs = coroutineScope {
+                        urls.mapIndexed { id, segmentUrl ->
+                            launch(start = CoroutineStart.UNDISPATCHED) {
+                                requestSemaphore.withPermit {
+                                    when {
+                                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                            SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7 &&
+                                            http is HttpEngine -> {
+                                            val response = NetworkUtils.downloadHttpEngine(http, segmentUrl, cronetExecutor)
+                                            check(response.first.httpStatusCode in 200..299) { "Segment request failed (${response.first.httpStatusCode})" }
+                                            count.first { it == id }
+                                            outputStream.write(response.second)
+                                            offlineRepository.updateRecordingProgress(offlineVideo.apply {
+                                                bytes += response.second.size
+                                                chatBytes = chatPosition
+                                                lastSegmentUrl = segmentUrl
+                                            })
+                                        }
+                                        cronet != null -> {
+                                            val response = NetworkUtils.downloadCronet(cronet, segmentUrl, cronetExecutor).let { result ->
+                                                check(result.first.httpStatusCode in 200..299) { "Segment request failed (${result.first.httpStatusCode})" }
+                                                result.second
+                                            }
+                                            count.first { it == id }
+                                            outputStream.write(response)
+                                            offlineRepository.updateRecordingProgress(offlineVideo.apply {
+                                                bytes += response.size
+                                                chatBytes = chatPosition
+                                                lastSegmentUrl = segmentUrl
+                                            })
+                                        }
+                                        else -> {
+                                            okHttpClient.newCall(Request.Builder().url(segmentUrl).build()).useCancellable { response ->
+                                                check(response.isSuccessful) { "Segment request failed (${response.code})" }
+                                                count.first { it == id }
+                                                val writtenBytes = response.body.byteStream().use { inputStream ->
+                                                    inputStream.copyTo(outputStream)
+                                                }
+                                                offlineRepository.updateRecordingProgress(offlineVideo.apply {
+                                                    bytes += writtenBytes
+                                                    chatBytes = chatPosition
+                                                    lastSegmentUrl = segmentUrl
+                                                })
+                                            }
+                                        }
+                                    }
+                                    lastUrl = segmentUrl
+                                    count.update { it + 1 }
+                                }
+                            }
+                        }
+                    }
+                    jobs.joinAll()
+                    if (playlist.end) {
+                        return true
+                    }
+                } else {
+                    return true
+                }
+                val timeTaken = System.currentTimeMillis() - startTime
+                if ((timeTaken) < liveCheck) {
+                    delay(liveCheck - timeTaken)
+                }
+                startTime = System.currentTimeMillis()
+            }
+        }
+        false
+    }
+
+    private suspend fun stopChatRecording() = withContext(kotlinx.coroutines.NonCancellable) {
+        val job = chatReadJob
+        chatReadJob = null
+        job?.cancel()
+        kickChatWebSocket?.disconnect(job)
+        job?.join()
+        chatScope?.cancel()
+        chatScope = null
+        chatFileWriter?.close()
+        chatFileWriter = null
+        kickChatWebSocket = null
+    }
+
+    private suspend fun startChatJob(channelLogin: String, path: String, downloadDate: Long, streamStartTime: String) {
+        val isShared = path.toUri().scheme == ContentResolver.SCHEME_CONTENT
+        val safeChannel = DownloadStorage.sanitizeSegment(channelLogin, "live")
+        val fileName = "${safeChannel}${offlineVideo.quality ?: ""}${downloadDate}_chat.json"
+        val resumed = !offlineVideo.chatUrl.isNullOrBlank() && offlineVideo.chatBytes > 0L
+        val savedChatEmotes = hashSetOf<String>()
+        val savedBadges = hashSetOf<Pair<String, String>>()
+        val savedEmotes = hashSetOf<String>()
+        val fileUri = if (resumed) {
+            val fileUri = offlineVideo.chatUrl!!
+            if (isShared) {
+                context.contentResolver.openFileDescriptor(fileUri.toUri(), "rw")!!.use {
+                    FileOutputStream(it.fileDescriptor).use { output ->
+                        output.channel.truncate(offlineVideo.chatBytes)
+                    }
+                }
+            } else {
+                FileOutputStream(fileUri, true).use { output ->
+                    output.channel.truncate(offlineVideo.chatBytes)
+                }
+            }
+            if (isShared) {
+                context.contentResolver.openOutputStream(fileUri.toUri(), "wa")!!.bufferedWriter()
+            } else {
+                FileOutputStream(fileUri, true).bufferedWriter()
+            }.use { fileWriter ->
+                fileWriter.write("}")
+            }
+            offlineVideo.chatBytes += 1L
+            if (isShared) {
+                context.contentResolver.openInputStream(fileUri.toUri())?.bufferedReader()
+            } else {
+                FileInputStream(File(fileUri)).bufferedReader()
+            }?.use { fileReader ->
+                try {
+                    JsonReader(fileReader).use { reader ->
+                        reader.isLenient = true
+                        var token: JsonToken
+                        do {
+                            token = reader.peek()
+                            when (token) {
+                                JsonToken.END_DOCUMENT -> {}
+                                JsonToken.BEGIN_OBJECT -> {
+                                    reader.beginObject()
+                                    while (reader.hasNext()) {
+                                        when (reader.peek()) {
+                                            JsonToken.NAME -> {
+                                                when (reader.nextName()) {
+                                                    "chatEmotes" -> {
+                                                        reader.beginArray()
+                                                        while (reader.hasNext()) {
+                                                            reader.beginObject()
+                                                            var id: String? = null
+                                                            while (reader.hasNext()) {
+                                                                when (reader.nextName()) {
+                                                                    "id" -> id = reader.nextString()
+                                                                    else -> reader.skipValue()
+                                                                }
+                                                            }
+                                                            if (!id.isNullOrBlank()) {
+                                                                savedChatEmotes.add(id)
+                                                            }
+                                                            reader.endObject()
+                                                        }
+                                                        reader.endArray()
+                                                    }
+                                                    "ChatBadges" -> {
+                                                        reader.beginArray()
+                                                        while (reader.hasNext()) {
+                                                            reader.beginObject()
+                                                            var setId: String? = null
+                                                            var version: String? = null
+                                                            while (reader.hasNext()) {
+                                                                when (reader.nextName()) {
+                                                                    "setId" -> setId = reader.nextString()
+                                                                    "version" -> version = reader.nextString()
+                                                                    else -> reader.skipValue()
+                                                                }
+                                                            }
+                                                            if (!setId.isNullOrBlank() && !version.isNullOrBlank()) {
+                                                                savedBadges.add(Pair(setId, version))
+                                                            }
+                                                            reader.endObject()
+                                                        }
+                                                        reader.endArray()
+                                                    }
+                                                    "cheerEmotes" -> reader.skipValue()
+                                                    "emotes" -> {
+                                                        reader.beginArray()
+                                                        while (reader.hasNext()) {
+                                                            reader.beginObject()
+                                                            var name: String? = null
+                                                            while (reader.hasNext()) {
+                                                                when (reader.nextName()) {
+                                                                    "name" -> name = reader.nextString()
+                                                                    else -> reader.skipValue()
+                                                                }
+                                                            }
+                                                            if (!name.isNullOrBlank()) {
+                                                                savedEmotes.add(name)
+                                                            }
+                                                            reader.endObject()
+                                                        }
+                                                        reader.endArray()
+                                                    }
+                                                    else -> reader.skipValue()
+                                                }
+                                            }
+                                            else -> reader.skipValue()
+                                        }
+                                    }
+                                    reader.endObject()
+                                }
+                                else -> reader.skipValue()
+                            }
+                        } while (token != JsonToken.END_DOCUMENT)
+                    }
+                } catch (_: Exception) {
+                    // Resume data is best-effort; if the partial file is malformed, continue with a fresh parse state.
+                }
+            }
+            fileUri
+        } else {
+            val fileUri = if (isShared) {
+                // Co-locate with video container when already created, else new subfolder.
+                val container = DownloadStorage.containerOfUrl(offlineVideo.url, path)
+                val parentUri = runCatching { container?.toUri() ?: path.toUri() }.getOrNull() ?: path.toUri()
+                runCatching {
+                    android.provider.DocumentsContract.createDocument(context.contentResolver, parentUri, "application/json", fileName)?.toString()
+                }.getOrNull() ?: run {
+                    val dirDoc = DownloadStorage.containerDoc(context, path.toUri(), offlineVideo)
+                    SafStorageUtils.getOrCreateFileInDir(dirDoc, fileName, "application/json").toString()
+                }
+            } else {
+                val container = DownloadStorage.containerOfUrl(offlineVideo.url, path) ?: DownloadStorage.containerFile(path, offlineVideo).absolutePath
+                File(container).mkdirs()
+                "$container${File.separator}$fileName"
+            }
+            offlineRepository.updateChatUrl(offlineVideo.apply {
+                chatUrl = fileUri
+            })
+            fileUri
+        }
+        val downloadEmotes = offlineVideo.downloadChatEmotes
+        val networkLibrary = context.prefs().getString(AppConstants.NETWORK_LIBRARY, "OkHttp")
+        val emoteQuality = context.prefs().getString(AppConstants.CHAT_IMAGE_QUALITY, "4") ?: "4"
+        val useWebp = context.prefs().getBoolean(AppConstants.CHAT_USE_WEBP, true)
+        val resolvedChannel = runCatching { kickRepository.getChannel(channelLogin) }.getOrNull()
+        val channelId = resolvedChannel?.id?.toString() ?: offlineVideo.channelId
+        val chatroomId = resolvedChannel?.chatroom?.id?.toString()
+        val badgeList = emptyList<ChatBadge>()
+        val emoteList = mutableListOf<Emote>().apply {
+            if (downloadEmotes) {
+                if (channelId != null) {
+                    try { addAll(playerRepository.loadStvEmotes(networkLibrary, channelId, useWebp).second) } catch (e: Exception) {}
+                }
+                try { addAll(playerRepository.loadGlobalStvEmotes(networkLibrary, useWebp)) } catch (e: Exception) {}
+            }
+        }
+        chatFileWriter = if (isShared) {
+            context.contentResolver.openOutputStream(fileUri.toUri(), if (resumed) "wa" else "w")!!.bufferedWriter()
+        } else {
+            FileOutputStream(fileUri, resumed).bufferedWriter()
+        }
+        chatPosition = offlineVideo.chatBytes
+        JsonWriter(chatFileWriter).let { writer ->
+            var position = chatPosition
+            writer.beginObject().also { position += 1 }
+            if (!resumed) {
+                writer.name("video".also { position += it.length + 3 })
+                writer.beginObject().also { position += 1 }
+                offlineVideo.name?.let { value -> writer.name("title".also { position += it.length + 4 }).value(value.also { position += it.toByteArray().size + it.count { c -> c == '"' || c == '\\' } + 2 }) }
+                offlineVideo.uploadDate?.let { value -> writer.name("uploadDate".also { position += it.length + 4 }).value(value.also { position += it.toString().length }) }
+                offlineVideo.channelId?.let { value -> writer.name("channelId".also { position += it.length + 4 }).value(value.also { position += it.length + 2 }) }
+                offlineVideo.channelLogin?.let { value -> writer.name("channelLogin".also { position += it.length + 4 }).value(value.also { position += it.toByteArray().size + it.count { c -> c == '"' || c == '\\' } + 2 }) }
+                offlineVideo.channelName?.let { value -> writer.name("channelName".also { position += it.length + 4 }).value(value.also { position += it.toByteArray().size + it.count { c -> c == '"' || c == '\\' } + 2 }) }
+                offlineVideo.gameId?.let { value -> writer.name("gameId".also { position += it.length + 4 }).value(value.also { position += it.length + 2 }) }
+                offlineVideo.gameSlug?.let { value -> writer.name("gameSlug".also { position += it.length + 4 }).value(value.also { position += it.toByteArray().size + it.count { c -> c == '"' || c == '\\' } + 2 }) }
+                offlineVideo.gameName?.let { value -> writer.name("gameName".also { position += it.length + 4 }).value(value.also { position += it.toByteArray().size + it.count { c -> c == '"' || c == '\\' } + 2 }) }
+                writer.endObject()
+                writer.name("liveStartTime".also { position += it.length + 4 }).value(streamStartTime.also { position += it.length + 2 })
+            }
+            chatPosition = position
+            if (!chatroomId.isNullOrBlank()) {
+                var centrifugoConnection = runCatching { kickRepository.getCentrifugoChatConnection(channelId) }.getOrNull()
+                kickChatWebSocket = KickCentrifugoChatWebSocket(
+                    chatroomId = chatroomId,
+                    channelId = channelId,
+                    fetchConnectionUrl = {
+                        val refreshed = kickRepository.getCentrifugoChatConnection(channelId)
+                        if (refreshed != null) centrifugoConnection = refreshed
+                        (refreshed ?: centrifugoConnection)?.wsUrl
+                    },
+                    fetchAuthToken = { kickRepository.getCentrifugoToken(centrifugoConnection?.clientId) },
+                    fetchChannelToken = { channelName -> kickRepository.getCentrifugoChannelToken(channelName) },
+                    trustManager = trustManager,
+                    listener = object : KickCentrifugoChatWebSocket.Listener {
+                        override suspend fun onChatEvent(eventName: String, channelName: String?, messageJson: String) {
+                            val parsed = kickRepository.parseKickRealtimeEvent(eventName, messageJson, chatScopeId = chatroomId)
+                            if (parsed != null && parsed.allChatMessages.isNotEmpty()) {
+                                val envelope = JSONObject().apply {
+                                    put("kickEvent", eventName)
+                                    put("kickData", messageJson)
+                                }.toString()
+                                saveMessage(envelope, writer, downloadEmotes, networkLibrary, emoteQuality, savedChatEmotes, savedBadges, savedEmotes, badgeList, emoteList)
+                            }
+                        }
+                    },
+                )
+                val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+                chatScope = scope
+                chatReadJob = kickChatWebSocket?.connect(scope)
+            }
+        }
+    }
+
+    private suspend fun saveMessage(message: String, writer: JsonWriter, downloadEmotes: Boolean, networkLibrary: String?, emoteQuality: String, savedChatEmotes: MutableSet<String>, savedBadges: MutableSet<Pair<String, String>>, savedEmotes: MutableSet<String>, badgeList: List<ChatBadge>, emoteList: List<Emote>) {
+        val http = NetworkUtils.resolveHttpEngine(networkLibrary, httpEngine)
+        val cronet = NetworkUtils.resolveCronetEngine(networkLibrary, cronetEngine)
+        var position = chatPosition
+        writer.name("liveComments".also { position += it.length + 4 })
+        writer.beginArray().also { position += 1 }
+        writer.value(message.also { position += it.toByteArray().size + it.count { c -> c == '"' || c == '\\' } + 3 })
+        writer.endArray()
+        if (downloadEmotes) {
+            val parsedChatMessages = when {
+                message.startsWith("{") -> {
+                    runCatching {
+                        val root = JSONObject(message)
+                        val eventName = root.optString("kickEvent", "App\\Events\\ChatMessageEvent")
+                        val payload = root.optString("kickData", message)
+                        kickRepository.parseKickRealtimeEvent(eventName, payload)?.allChatMessages.orEmpty()
+                    }.getOrDefault(emptyList())
+                }
+                message.contains("PRIVMSG") -> listOf(ChatUtils.parseChatMessage(message, false))
+                message.contains("USERNOTICE") -> listOf(ChatUtils.parseChatMessage(message, true))
+                else -> emptyList()
+            }
+            for (chatMessage in parsedChatMessages) {
+                val chatEmotes = mutableListOf<ChatEmote>()
+                val ChatBadges = mutableListOf<ChatBadge>()
+                val emotes = mutableListOf<Emote>()
+                chatMessage.emotes?.forEach {
+                    if (it.id != null && savedChatEmotes.add(it.id)) {
+                        chatEmotes.add(it)
+                    }
+                }
+                chatMessage.badges?.forEach {
+                    val pair = Pair(it.setId, it.version)
+                    if (savedBadges.add(pair)) {
+                        val badge = badgeList.find { badge -> badge.setId == it.setId && badge.version == it.version }
+                        if (badge != null) {
+                            ChatBadges.add(badge)
+                        }
+                    }
+                }
+                chatMessage.message?.split(" ")?.forEach { word ->
+                    if (savedEmotes.add(word)) {
+                        val emote = emoteList.find { it.name == word }
+                        if (emote != null) {
+                            emotes.add(emote)
+                        }
+                    }
+                }
+                if (chatEmotes.isNotEmpty()) {
+                    writer.name("chatEmotes".also { position += it.length + 4 })
+                    writer.beginArray().also { position += 1 }
+                    val last = chatEmotes.lastOrNull()
+                    chatEmotes.forEach { emote ->
+                        val url = when (emoteQuality) {
+                            "4" -> emote.url4x ?: emote.url3x ?: emote.url2x ?: emote.url1x
+                            "3" -> emote.url3x ?: emote.url2x ?: emote.url1x
+                            "2" -> emote.url2x ?: emote.url1x
+                            else -> emote.url1x
+                        }!!
+                        val response = when {
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7 &&
+                                http is HttpEngine -> {
+                                val response = NetworkUtils.downloadHttpEngine(http, url, cronetExecutor)
+                                response.second
+                            }
+                            cronet != null -> {
+                                NetworkUtils.downloadCronet(cronet, url, cronetExecutor).let { result ->
+                                    check(result.first.httpStatusCode in 200..299) { "Segment request failed (${result.first.httpStatusCode})" }
+                                    result.second
+                                }
+                            }
+                            else -> {
+                                okHttpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
+                                    response.body.source().readByteArray()
+                                }
+                            }
+                        }
+                        writer.beginObject().also { position += 1 }
+                        writer.name("data".also { position += it.length + 3 }).value(Base64.encodeToString(response, Base64.NO_WRAP or Base64.NO_PADDING).also { position += it.toByteArray().size + 2 })
+                        writer.name("id".also { position += it.length + 4 }).value(emote.id.also { position += it.toString().toByteArray().size + it.toString().count { c -> c == '"' || c == '\\' } + 2 })
+                        writer.endObject().also { position += 1 }
+                        if (emote != last) {
+                            position += 1
+                        }
+                    }
+                    writer.endArray().also { position += 1 }
+                }
+                if (ChatBadges.isNotEmpty()) {
+                    writer.name("ChatBadges".also { position += it.length + 4 })
+                    writer.beginArray().also { position += 1 }
+                    val last = ChatBadges.lastOrNull()
+                    ChatBadges.forEach { badge ->
+                        val url = when (emoteQuality) {
+                            "4" -> badge.url4x ?: badge.url3x ?: badge.url2x ?: badge.url1x
+                            "3" -> badge.url3x ?: badge.url2x ?: badge.url1x
+                            "2" -> badge.url2x ?: badge.url1x
+                            else -> badge.url1x
+                        }!!
+                        val response = when {
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7 &&
+                                http is HttpEngine -> {
+                                val response = NetworkUtils.downloadHttpEngine(http, url, cronetExecutor)
+                                response.second
+                            }
+                            cronet != null -> {
+                                NetworkUtils.downloadCronet(cronet, url, cronetExecutor).let { result ->
+                                    check(result.first.httpStatusCode in 200..299) { "Segment request failed (${result.first.httpStatusCode})" }
+                                    result.second
+                                }
+                            }
+                            else -> {
+                                okHttpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
+                                    response.body.source().readByteArray()
+                                }
+                            }
+                        }
+                        writer.beginObject().also { position += 1 }
+                        writer.name("data".also { position += it.length + 3 }).value(Base64.encodeToString(response, Base64.NO_WRAP or Base64.NO_PADDING).also { position += it.toByteArray().size + 2 })
+                        writer.name("setId".also { position += it.length + 4 }).value(badge.setId.also { position += it.toByteArray().size + it.count { c -> c == '"' || c == '\\' } + 2 })
+                        writer.name("version".also { position += it.length + 4 }).value(badge.version.also { position += it.toByteArray().size + it.count { c -> c == '"' || c == '\\' } + 2 })
+                        writer.endObject().also { position += 1 }
+                        if (badge != last) {
+                            position += 1
+                        }
+                    }
+                    writer.endArray().also { position += 1 }
+                }
+                if (emotes.isNotEmpty()) {
+                    writer.name("emotes".also { position += it.length + 4 })
+                    writer.beginArray().also { position += 1 }
+                    val last = emotes.lastOrNull()
+                    emotes.forEach { emote ->
+                        val url = when (emoteQuality) {
+                            "4" -> emote.url4x ?: emote.url3x ?: emote.url2x ?: emote.url1x
+                            "3" -> emote.url3x ?: emote.url2x ?: emote.url1x
+                            "2" -> emote.url2x ?: emote.url1x
+                            else -> emote.url1x
+                        }!!
+                        val response = when {
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                SdkExtensions.getExtensionVersion(Build.VERSION_CODES.S) >= 7 &&
+                                http is HttpEngine -> {
+                                val response = NetworkUtils.downloadHttpEngine(http, url, cronetExecutor)
+                                response.second
+                            }
+                            cronet != null -> {
+                                NetworkUtils.downloadCronet(cronet, url, cronetExecutor).let { result ->
+                                    check(result.first.httpStatusCode in 200..299) { "Segment request failed (${result.first.httpStatusCode})" }
+                                    result.second
+                                }
+                            }
+                            else -> {
+                                okHttpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
+                                    response.body.source().readByteArray()
+                                }
+                            }
+                        }
+                        writer.beginObject().also { position += 1 }
+                        writer.name("data".also { position += it.length + 3 }).value(Base64.encodeToString(response, Base64.NO_WRAP or Base64.NO_PADDING).also { position += it.toByteArray().size + 2 })
+                        writer.name("name".also { position += it.length + 4 }).value(emote.name.also { position += it.toString().toByteArray().size + it.toString().count { c -> c == '"' || c == '\\' } + 2 })
+                        writer.name("isZeroWidth".also { position += it.length + 4 }).value(emote.isOverlayEmote.also { position += it.toString().length })
+                        writer.endObject().also { position += 1 }
+                        if (emote != last) {
+                            position += 1
+                        }
+                    }
+                    writer.endArray().also { position += 1 }
+                }
+            }
+        }
+        chatPosition = position
+    }
+
+    private fun createForegroundInfo(live: Boolean, offlineVideo: OfflineVideo): ForegroundInfo {
+        val channelId = context.getString(R.string.notification_downloads_channel_id)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (notificationManager.getNotificationChannel(channelId) == null) {
+                NotificationChannel(channelId, ContextCompat.getString(context, R.string.notification_downloads_channel_title), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    setSound(null, null)
+                    notificationManager.createNotificationChannel(this)
+                }
+            }
+        }
+        val notification = NotificationCompat.Builder(context, channelId).apply {
+            setGroup(GROUP_KEY)
+            setContentTitle(ContextCompat.getString(context, if (live) R.string.downloading else R.string.download_waiting_for_stream))
+            setContentText(offlineVideo.channelName)
+            setSmallIcon(android.R.drawable.stat_sys_download)
+            setOngoing(true)
+            setContentIntent(
+                PendingIntent.getActivity(
+                    context,
+                    offlineVideo.id,
+                    Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        action = MainActivity.INTENT_OPEN_DOWNLOADS_TAB
+                    },
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                )
+            )
+            addAction(android.R.drawable.ic_delete, ContextCompat.getString(context, R.string.stop), WorkManager.getInstance(context).createCancelPendingIntent(id))
+        }.build()
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ForegroundInfo(offlineVideo.id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            ForegroundInfo(offlineVideo.id, notification)
+        }
+    }
+
+    companion object {
+        private const val TAG = "StreamDownloadWorker"
+        const val GROUP_KEY = "com.xtrakick.app.DOWNLOADS"
+
+        const val KEY_VIDEO_ID = "KEY_VIDEO_ID"
+        const val VIDEO_TAG_PREFIX = "live-recording:"
+    }
+}

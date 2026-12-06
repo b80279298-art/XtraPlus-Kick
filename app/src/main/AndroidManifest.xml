@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:installLocation="auto">
+
+    <uses-feature android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Downloads: own MediaStore rows need no permission on API 29+; this only
+         enables importing/listing videos created by other apps and showing
+         thumbnails in system pickers on Android 13+. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!-- Android 14+ partial media access: lets users grant "Selected photos & videos"
+         instead of the system silently downgrading or denying READ_MEDIA_VIDEO. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <queries>
+        <intent>
+            <action android:name="android.content.pm.action.CONFIRM_INSTALL" />
+        </intent>
+        <intent>
+            <action android:name="android.content.pm.action.CONFIRM_PERMISSIONS" />
+        </intent>
+        <intent>
+            <action android:name="android.content.pm.action.CONFIRM_PRE_APPROVAL" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.MANAGE_UNKNOWN_APP_SOURCES" />
+            <data android:scheme="package" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".KickApp"
+        android:allowBackup="true"
+        android:banner="@mipmap/ic_launcher"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/DarkTheme"
+        tools:ignore="UnusedAttribute">
+        <!-- Transport uses JobScheduler on API 21+; its legacy alarm receiver
+             crashes on broadcasts without URI data. Our minimum SDK is 26.
+             Unit-test manifests repeat this removal after the library node is gone. -->
+        <receiver
+            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+            tools:node="remove"
+            tools:ignore_warning="true"
+            tools:ignore="MissingClass" />
+
+        <activity
+            android:name=".ui.main.MainActivity"
+            android:launchMode="singleTask"
+            android:persistableMode="persistNever"
+            android:documentLaunchMode="never"
+            android:supportsPictureInPicture="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <!-- Volumee and other media-key redirect apps classify players via
+                 CATEGORY_APP_MUSIC. Without it InstalledMusicPlayers never contains
+                 this package, so MyNotificationListener filters its StatusBarNotification
+                 out and shows "No player is active" even though MediaStyle is present. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.APP_MUSIC" />
+            </intent-filter>
+            <!-- kick.com deep links. autoVerify is impossible (assetlinks.json would have to be
+                 served from kick.com), so on Android 12+ users must opt in via "Open by default"
+                 (exposed in Settings). MainActivity.handleIntent routes the paths. -->
+            <intent-filter tools:ignore="AppLinkWarning">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- https only: cleartextTrafficPermitted=false already blocks plaintext
+                     loads, and accepting http:// here would let any app fire deep links
+                     that route into the app. -->
+                <data android:scheme="https" />
+                <data android:host="kick.com" />
+                <data android:host="www.kick.com" />
+                <data android:host="m.kick.com" />
+                <data android:host="clips.kick.com" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:persistableMode="persistNever" />
+        <receiver
+            android:name=".util.AppUpdateResultReceiver"
+            android:exported="false" />
+        <activity
+            android:name=".ui.login.LoginActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:persistableMode="persistNever"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.login.KickOAuthCallbackActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:persistableMode="persistNever"
+            android:theme="@android:style/Theme.NoDisplay">
+            <!-- No autoVerify: App Links verification requires serving assetlinks.json from
+                 the host, which is impossible for localhost/127.0.0.1. Interception is already
+                 prevented by PKCE (S256, verifier never leaves the device) plus state
+                 validation, so a stolen authorization code cannot be exchanged. -->
+            <intent-filter tools:ignore="AppLinkWarning">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="localhost"
+                    android:pathPrefix="/callback" />
+                <data
+                    android:scheme="https"
+                    android:host="127.0.0.1"
+                    android:pathPrefix="/callback" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".service.XtraFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".ui.player.IvsPlayerService"
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="false"
+            android:exported="false" />
+
+        <!-- exported without a permission is required by media3: system media controllers
+             (notification, Bluetooth, lockscreen) must be able to bind. Connections are gated
+             by MediaSession.Callback.onConnect, not by a manifest permission. -->
+        <service
+            android:name=".ui.player.PlaybackService"
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="false"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <!-- No MediaBrowserService action: PlaybackService is a MediaSessionService, which
+                 has no browse tree. Advertising it made Android Auto / Wear clients bind and
+                 then fail on onGetRoot. -->
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <!-- Downloads are dataSync, not specialUse. specialUse additionally requires a
+             PROPERTY_SPECIAL_USE_FGS_SUBTYPE declaration plus a Play review justification
+             at targetSdk 34+, which this manifest never declared. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <!-- The initializer is already absent when unit-test manifests merge again. -->
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove"
+                tools:ignore_warning="true" />
+        </provider>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.diagnostic-file-provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/diagnostic_file_paths" />
+        </provider>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.downloads-file-provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/downloads_file_paths" />
+        </provider>
+
+        <receiver
+            android:name=".ui.player.MediaButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.LiveChannelsWidgetProvider"
+            android:label="@string/live_widget_title"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/live_channels_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".ui.widget.LiveChannelsWidgetProvider$RefreshReceiver"
+            android:exported="false" />
+
+        <service
+            android:name=".ui.widget.LiveChannelsWidgetService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
+    </application>
+</manifest>

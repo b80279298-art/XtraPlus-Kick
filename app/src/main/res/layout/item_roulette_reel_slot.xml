@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Full-bleed roulette tile; size and trailing gap (web flex gap 8px) are set in code. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/slotCard"
+    android:layout_width="96dp"
+    android:layout_height="96dp">
+
+    <ImageView
+        android:id="@+id/slotImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter" />
+</FrameLayout>

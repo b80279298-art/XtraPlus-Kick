@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="@string/kick_account"
+        app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="action_kick_auth_toggle"
+        android:title="@string/kick_account"
+        android:summary="@string/log_in_to_kick_summary"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+    <PreferenceCategory
+        android:title="@string/account_sync"
+        app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="action_kick_import_follows"
+        android:title="@string/import_kick_followed"
+        android:summary="@string/import_kick_follows_summary"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+</androidx.preference.PreferenceScreen>
