@@ -1,19 +1,30 @@
 # Kick integration — XtraPlus
 
-Branch: `feat/kick-platform`. The Twitch implementation is untouched:
-every pre-existing file keeps its original SHA-256 (see
-`KICK_PROTECTED_HASHES.json`), except three generic integration points that
-only *add* Kick entries (no Twitch logic changed):
+Branch: `feat/kick-platform`. Twitch behaviour is untouched: every change in
+a pre-existing file is either a new Kick entry or a branch guarded by
+`KickPlaybackKey.isKick(...)` / a Kick key, and the default path is the same
+code as before. Shared integration points (`git diff` against the user's
+main):
 
-- `app/src/main/java/.../ui/main/MainActivity.kt` — two `menu.add(...)` lines
-  in `populateNavBarMenu` (TV side menu + mobile bottom bar).
-- `app/src/main/res/navigation/nav_graph.xml` — six new destinations appended.
-- `app/src/main/res/values/strings.xml` + `values-pt-rBR/strings.xml` — new
-  `kick_*` strings appended.
+- `ui/main/MainActivity.kt` — two `menu.add(...)` lines in
+  `populateNavBarMenu` (TV side menu + mobile bottom bar).
+- `ui/player/PlayerFragment.kt` — the chat panel creates the Kick chat
+  fragment when the playback key is a Kick one; every Twitch chat branch is
+  unchanged.
+- `ui/player/ExoPlayerService.kt` — `createLoadControl`,
+  `createLiveConfiguration` and `buildVodHlsMediaSource` read Kick settings
+  only when `KickPlaybackKey.isKick(channelId)`; otherwise identical.
+- `ui/settings/SettingsActivity.kt` + `res/xml/root_preferences.xml` +
+  `res/navigation/settings_nav_graph.xml` — a "Kick" entry and the
+  `KickSettingsFragment` screen (phone + TV column).
+- `res/values/strings.xml`, `values-pt-rBR/strings.xml`, `values/arrays.xml`
+  — new `kick_*` resources appended.
+- `res/navigation/nav_graph.xml` — Kick destinations appended.
+- `.github/workflows/build.yml` — SDK 37 setup only.
 
 Everything Kick lives in new files under `.../xtra/kick/` plus new
-`res/layout/*kick*`, `res/drawable/kick_*` resources. No new dependency,
-no package/signing change, no workflow change.
+`res/layout/*kick*`, `res/xml/kick_preferences.xml`, `res/drawable/kick_*`
+resources. No new dependency, no package/signing change.
 
 ## How playback reuses the existing player
 
@@ -47,11 +58,12 @@ Emotes: `[emote:<id>:<name>]` inline → `https://files.kick.com/emotes/<id>/ful
 
 ## Known limitations (by design or by Kick's API)
 
-1. **In-player chat during playback**: the existing player's chat panel is
-   the Twitch chat and was not modified. Kick chat is a full screen opened
-   from the channel page (history + live guest feed + sending with a saved
-   session). PiP/background playback continue outside it as the existing
-   player dictates.
+1. **In-player chat during playback**: the player's chat panel now embeds
+   the Kick live chat (history + live guest feed + sending with a saved
+   session) for Kick playbacks; the Twitch chat fragment is unchanged for
+   Twitch playbacks. The standalone Kick chat screen still exists too.
+   PiP/background playback continue outside it as the existing player
+   dictates.
 2. **Multistream**: the Twitch multistream resolves tiles through the
    Twitch player repository, which was not modified. Kick tiles are not
    mixed into it yet; `KickPlayer`/`KickHls` are the adapter a future
@@ -100,3 +112,27 @@ No new secrets are required.
   history failure shows a system line instead of a silent empty chat and
   retries history once live connects. Live protocol verified end-to-end
   against kick.com on 2026-12-18 (connect → subscribe → ChatMessageEvent).
+
+## Kick playback settings (buffer / latency)
+
+Settings → Kick → Kick playback settings (`kick_preferences.xml`,
+`KickSettingsFragment`). Stored in their OWN prefs file `kick_playback`
+(`kick/playback/KickPlaybackPrefs.kt`), never in the Twitch preferences.
+Applied only while the playback is a Kick one, when the stream starts.
+
+| Setting | Real Media3 parameter |
+|---|---|
+| Minimum buffer | `DefaultLoadControl.Builder.setBufferDurationsMs(minBufferMs, …)` |
+| Maximum buffer | `setBufferDurationsMs(…, maxBufferMs, …)` |
+| Buffer to start | `setBufferDurationsMs(…, bufferForPlaybackMs, …)` |
+| Buffer after a stall | `setBufferDurationsMs(…, bufferForPlaybackAfterRebufferMs)` |
+| Delay behind live | `MediaItem.LiveConfiguration.setTargetOffsetMs` (HLS live only) |
+| Recovery after errors | `DefaultLoadErrorHandlingPolicy(minLoadableRetryCount)` on the HLS source |
+
+Profiles (low latency / balanced / stability) are shortcuts that write those
+values; "Custom" unlocks the sliders. The HLS live window of Kick's playlist
+is the real limit of the delay: the player never promises a fixed latency,
+it stays as close to the requested offset as the playlist segments allow.
+"Automatic" leaves the player default. The settings apply to the Media3
+(ExoPlayer) player, the app's default; the old Android MediaPlayer has no
+buffer API.

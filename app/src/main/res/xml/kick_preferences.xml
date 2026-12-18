@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="@string/kick_playback_category"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:defaultValue="balanced"
+            android:entries="@array/kickLatencyProfileEntries"
+            android:entryValues="@array/kickLatencyProfileValues"
+            android:key="kick_playback_profile"
+            android:summary="@string/kick_latency_profile_summary"
+            android:title="@string/kick_latency_profile"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <Preference
+            android:key="kick_playback_applies"
+            android:selectable="false"
+            android:summary="@string/kick_playback_applies"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/kick_buffer_category"
+        app:iconSpaceReserved="false">
+
+        <SeekBarPreference
+            android:defaultValue="15000"
+            android:key="kick_buffer_min"
+            android:max="60000"
+            android:summary="@string/kick_buffer_min_summary"
+            android:title="@string/kick_buffer_min"
+            app:iconSpaceReserved="false"
+            app:min="1000"
+            app:seekBarIncrement="1000"
+            app:showSeekBarValue="true"
+            app:singleLineTitle="false" />
+
+        <SeekBarPreference
+            android:defaultValue="50000"
+            android:key="kick_buffer_max"
+            android:max="120000"
+            android:summary="@string/kick_buffer_max_summary"
+            android:title="@string/kick_buffer_max"
+            app:iconSpaceReserved="false"
+            app:min="5000"
+            app:seekBarIncrement="1000"
+            app:showSeekBarValue="true"
+            app:singleLineTitle="false" />
+
+        <SeekBarPreference
+            android:defaultValue="600"
+            android:key="kick_buffer_playback"
+            android:max="10000"
+            android:summary="@string/kick_buffer_playback_summary"
+            android:title="@string/kick_buffer_playback"
+            app:iconSpaceReserved="false"
+            app:min="0"
+            app:seekBarIncrement="100"
+            app:showSeekBarValue="true"
+            app:singleLineTitle="false" />
+
+        <SeekBarPreference
+            android:defaultValue="2000"
+            android:key="kick_buffer_rebuffer"
+            android:max="10000"
+            android:summary="@string/kick_buffer_rebuffer_summary"
+            android:title="@string/kick_buffer_rebuffer"
+            app:iconSpaceReserved="false"
+            app:min="0"
+            app:seekBarIncrement="100"
+            app:showSeekBarValue="true"
+            app:singleLineTitle="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/kick_latency_category"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:defaultValue="0"
+            android:entries="@array/kickLiveOffsetEntries"
+            android:entryValues="@array/kickLiveOffsetValues"
+            android:key="kick_live_target_offset"
+            android:summary="@string/kick_live_offset_summary"
+            android:title="@string/kick_live_offset"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+        <ListPreference
+            android:defaultValue="-1"
+            android:entries="@array/kickRecoveryEntries"
+            android:entryValues="@array/kickRecoveryValues"
+            android:key="kick_recovery_retries"
+            android:summary="@string/kick_recovery_summary"
+            android:title="@string/kick_recovery"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+
+    </PreferenceCategory>
+
+    <Preference
+        android:key="kick_reset_defaults"
+        android:title="@string/kick_restore_defaults"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false" />
+
+</androidx.preference.PreferenceScreen>

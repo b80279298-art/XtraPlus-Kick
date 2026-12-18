@@ -212,6 +212,18 @@ class ExoPlayerService : BasePlaybackService() {
     }
 
     private fun createLoadControl(): DefaultLoadControl {
+        if (com.github.andreyasadchy.xtra.kick.player.KickPlaybackKey.isKick(channelId)) {
+            // Kick has its own buffer settings (kick_playback prefs): the Twitch ones stay untouched.
+            val kick = com.github.andreyasadchy.xtra.kick.playback.KickPlaybackPrefs.load(this)
+            return DefaultLoadControl.Builder()
+                .setBufferDurationsMs(
+                    kick.minBufferMs,
+                    kick.maxBufferMs,
+                    kick.bufferForPlaybackMs,
+                    kick.bufferForPlaybackAfterRebufferMs,
+                )
+                .build()
+        }
         // 600 ms of video to start instead of 2000 ms when the setting was not changed (after a stall it
         // still waits for its own setting, 2000 ms) — speeds up stream startup on both TV and mobile
         val playbackMs = (prefs().getString(C.PLAYER_BUFFER_PLAYBACK, "2000")?.toIntOrNull()
@@ -229,7 +241,15 @@ class ExoPlayerService : BasePlaybackService() {
     }
 
     private fun createLiveConfiguration(): MediaItem.LiveConfiguration =
-        buildLiveConfiguration(this)
+        if (com.github.andreyasadchy.xtra.kick.player.KickPlaybackKey.isKick(channelId)) {
+            // Kick: only its own settings, never the Twitch live offset / speed preferences.
+            val kick = com.github.andreyasadchy.xtra.kick.playback.KickPlaybackPrefs.load(this)
+            MediaItem.LiveConfiguration.Builder().apply {
+                kick.targetLiveOffsetMs?.let { setTargetOffsetMs(it) }
+            }.build()
+        } else {
+            buildLiveConfiguration(this)
+        }
 
     private fun createLivePlaybackSpeedControl(): LivePlaybackSpeedControl {
         val delegate = DefaultLivePlaybackSpeedControl.Builder().build()
@@ -2292,10 +2312,16 @@ class ExoPlayerService : BasePlaybackService() {
             publishToUi = true,
         )
         val audioProber = com.github.andreyasadchy.xtra.ui.tv.TvVodAudioRecovery.createOkHttpProber(xtraModule.okHttpClient.value)
+        // Kick: its own live delay / retry settings; for every other playback this stays null and
+        // the source is built exactly as before.
+        val kick = if (com.github.andreyasadchy.xtra.kick.player.KickPlaybackKey.isKick(channelId)) {
+            com.github.andreyasadchy.xtra.kick.playback.KickPlaybackPrefs.load(this)
+        } else null
         return HlsMediaSource.Factory(
             com.github.andreyasadchy.xtra.ui.tv.TvVodAudioRecovery.FallbackDataSourceFactory(vodBaseDsFactory, audioSession)
         ).apply {
             setAllowChunklessPreparation(true)
+            kick?.recoveryRetries?.let { setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(it)) }
             setPlaylistParserFactory(
                 com.github.andreyasadchy.xtra.ui.tv.TvVodAudioRecovery.PlaylistParserFactory(
                     CustomHlsPlaylistParserFactory(preserveUnmutedSegments = true),
@@ -2304,7 +2330,12 @@ class ExoPlayerService : BasePlaybackService() {
                 )
             )
         }.createMediaSource(
-            MediaItem.fromUri(url)
+            MediaItem.Builder().apply {
+                setUri(url.toUri())
+                kick?.targetLiveOffsetMs?.let {
+                    setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(it).build())
+                }
+            }.build()
         )
     }
 

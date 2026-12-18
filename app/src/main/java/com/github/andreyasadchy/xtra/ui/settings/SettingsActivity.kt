@@ -117,6 +117,7 @@ class SettingsActivity : AppCompatActivity() {
         TvCategory(R.string.app_name, R.drawable.tv_ic_tv_small, R.id.xtraTvSettingsFragment),
         TvCategory(R.string.player_settings, R.drawable.tv_ic_play, R.id.settingsFragment, R.xml.tv_settings_player),
         TvCategory(R.string.chat_settings, R.drawable.tv_ic_chat, R.id.chatSettingsFragment),
+        TvCategory(R.string.kick_settings, R.drawable.kick_ic, R.id.kickSettingsFragment),
         TvCategory(R.string.ui_settings, R.drawable.tv_ic_view_quilt, R.id.settingsFragment, R.xml.tv_settings_interface),
         TvCategory(R.string.tv_settings_section_ads, R.drawable.tv_ic_shield, R.id.settingsFragment, R.xml.tv_settings_ads),
         TvCategory(R.string.download_settings, R.drawable.tv_ic_download, R.id.downloadSettingsFragment),
@@ -845,6 +846,11 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<Preference>("buffer_settings")?.setOnPreferenceClickListener {
                 requireActivity().findViewById<AppBarLayout>(R.id.appBar)?.setExpanded(true)
                 findNavController().navigate(SettingsNavGraphDirections.actionGlobalBufferSettingsFragment())
+                true
+            }
+            findPreference<Preference>("kick_settings")?.setOnPreferenceClickListener {
+                requireActivity().findViewById<AppBarLayout>(R.id.appBar)?.setExpanded(true)
+                findNavController().navigate(SettingsNavGraphDirections.actionGlobalKickSettingsFragment())
                 true
             }
             findPreference<Preference>("custom_proxy_settings")?.setOnPreferenceClickListener {
@@ -2259,6 +2265,82 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
             (requireActivity() as? SettingsActivity)?.getSelectedSearchItem()?.let { scrollToPreference(it) }
+        }
+    }
+
+    class KickSettingsFragment : MaterialPreferenceFragment() {
+        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+            val kick = com.github.andreyasadchy.xtra.kick.playback.KickPlaybackPrefs
+            // Kick settings live in their own preferences file, never in the Twitch one.
+            preferenceManager.sharedPreferencesName = kick.PREFS
+            setPreferencesFromResource(R.xml.kick_preferences, rootKey)
+            val bufferKeys = listOf(kick.KEY_MIN_BUFFER, kick.KEY_MAX_BUFFER, kick.KEY_PLAYBACK_BUFFER, kick.KEY_REBUFFER)
+            val profile = findPreference<ListPreference>(kick.KEY_PROFILE)
+            val liveOffset = findPreference<ListPreference>(kick.KEY_LIVE_OFFSET)
+            fun refreshValues() {
+                val prefs = kick.prefs(requireContext())
+                profile?.value = prefs.getString(kick.KEY_PROFILE, kick.PROFILE_BALANCED)
+                findPreference<SeekBarPreference>(kick.KEY_MIN_BUFFER)?.value = prefs.getInt(kick.KEY_MIN_BUFFER, 15000)
+                findPreference<SeekBarPreference>(kick.KEY_MAX_BUFFER)?.value = prefs.getInt(kick.KEY_MAX_BUFFER, 50000)
+                findPreference<SeekBarPreference>(kick.KEY_PLAYBACK_BUFFER)?.value = prefs.getInt(kick.KEY_PLAYBACK_BUFFER, 600)
+                findPreference<SeekBarPreference>(kick.KEY_REBUFFER)?.value = prefs.getInt(kick.KEY_REBUFFER, 2000)
+                liveOffset?.value = prefs.getString(kick.KEY_LIVE_OFFSET, "0")
+                findPreference<ListPreference>(kick.KEY_RECOVERY)?.value = prefs.getString(kick.KEY_RECOVERY, "-1")
+            }
+            fun updateEnabled() {
+                val custom = profile?.value == kick.PROFILE_CUSTOM
+                bufferKeys.forEach { findPreference<SeekBarPreference>(it)?.isEnabled = custom }
+            }
+            profile?.setOnPreferenceChangeListener { _, value ->
+                val id = value.toString()
+                if (id != kick.PROFILE_CUSTOM) {
+                    kick.applyPreset(requireContext(), id)
+                    refreshValues()
+                }
+                view?.post { updateEnabled() }
+                true
+            }
+            liveOffset?.setOnPreferenceChangeListener { _, _ ->
+                // editing a value by hand leaves the preset
+                profile?.value = kick.PROFILE_CUSTOM
+                view?.post { updateEnabled() }
+                true
+            }
+            findPreference<Preference>("kick_reset_defaults")?.setOnPreferenceClickListener {
+                kick.reset(requireContext())
+                refreshValues()
+                updateEnabled()
+                true
+            }
+            updateEnabled()
+        }
+
+        override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+            super.onViewCreated(view, savedInstanceState)
+            ViewCompat.setOnApplyWindowInsetsListener(view) { _, windowInsets ->
+                val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+                listView.updatePadding(bottom = insets.bottom)
+                WindowInsetsCompat.CONSUMED
+            }
+            requireActivity().findViewById<AppBarLayout>(R.id.appBar)?.let { appBar ->
+                if (requireContext().prefs().getBoolean(C.UI_THEME_APPBAR_LIFT, true) && !TvUi.isTv(requireContext())) {
+                    listView.let {
+                        appBar.setLiftOnScrollTargetView(it)
+                        it.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                                super.onScrolled(recyclerView, dx, dy)
+                                appBar.isLifted = recyclerView.canScrollVertically(-1)
+                            }
+                        })
+                        it.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                            appBar.isLifted = it.canScrollVertically(-1)
+                        }
+                    }
+                } else {
+                    appBar.setLiftable(false)
+                    appBar.background = null
+                }
+            }
         }
     }
 

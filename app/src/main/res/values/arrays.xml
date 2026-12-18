@@ -622,4 +622,44 @@
         <item>stability</item>
         <item>custom</item>
     </string-array>
+    <string-array name="kickLatencyProfileEntries">
+        <item>@string/kick_profile_low_latency</item>
+        <item>@string/kick_profile_balanced</item>
+        <item>@string/kick_profile_stability</item>
+        <item>@string/kick_profile_custom</item>
+    </string-array>
+    <string-array name="kickLatencyProfileValues" translatable="false">
+        <item>low_latency</item>
+        <item>balanced</item>
+        <item>stability</item>
+        <item>custom</item>
+    </string-array>
+    <string-array name="kickLiveOffsetEntries">
+        <item>@string/kick_live_offset_auto</item>
+        <item>1 s</item>
+        <item>2 s</item>
+        <item>3 s</item>
+        <item>5 s</item>
+        <item>8 s</item>
+    </string-array>
+    <string-array name="kickLiveOffsetValues" translatable="false">
+        <item>0</item>
+        <item>1000</item>
+        <item>2000</item>
+        <item>3000</item>
+        <item>5000</item>
+        <item>8000</item>
+    </string-array>
+    <string-array name="kickRecoveryEntries">
+        <item>@string/kick_recovery_auto</item>
+        <item>@string/kick_recovery_fast</item>
+        <item>@string/kick_recovery_default</item>
+        <item>@string/kick_recovery_persistent</item>
+    </string-array>
+    <string-array name="kickRecoveryValues" translatable="false">
+        <item>-1</item>
+        <item>1</item>
+        <item>3</item>
+        <item>6</item>
+    </string-array>
 </resources>

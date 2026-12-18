@@ -60,6 +60,16 @@ class KickChatFragment : Fragment() {
 
         with(binding) {
             kickToolbar.isVisible = !embedded
+            if (embedded) {
+                // The TV player draws its own semi-transparent chat overlay and dims it
+                // with the opacity setting: an opaque root here would hide that entirely.
+                root.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                if (resources.getBoolean(R.bool.isTv)) {
+                    // TV chat is read-only, like the Twitch one: no message box / session hint.
+                    kickComposer.isVisible = false
+                    kickSessionHint.isVisible = false
+                }
+            }
             kickToolbar.title = slug.ifBlank { getString(R.string.kick_open_chat) }
             kickToolbar.setNavigationOnClickListener { findNavController().navigateUp() }
             kickMessages.layoutManager = LinearLayoutManager(requireContext()).apply {
@@ -105,7 +115,8 @@ class KickChatFragment : Fragment() {
     }
 
     private fun updateSessionHint() {
-        binding.kickSessionHint.isVisible = !KickSessionStore.hasSession(requireContext())
+        val readOnlyTv = arguments?.getBoolean(KEY_EMBEDDED) == true && resources.getBoolean(R.bool.isTv)
+        binding.kickSessionHint.isVisible = !readOnlyTv && !KickSessionStore.hasSession(requireContext())
     }
 
     private fun loadHistory() {

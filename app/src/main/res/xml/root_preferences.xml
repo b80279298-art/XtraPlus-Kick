@@ -195,6 +195,20 @@
 
     </PreferenceCategory>
 
+    <!-- Kick (own settings, separate from Twitch) -->
+    <PreferenceCategory
+        android:title="@string/kick_settings"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:icon="@drawable/kick_ic"
+            android:key="kick_settings"
+            android:summary="@string/kick_settings_summary"
+            android:title="@string/kick_playback_settings"
+            app:singleLineTitle="false" />
+
+    </PreferenceCategory>
+
     <!-- 5. Data & Personalization -->
     <PreferenceCategory
         android:title="@string/mobile_settings_cat_data"
