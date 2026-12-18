@@ -18,6 +18,8 @@ import com.github.andreyasadchy.xtra.kick.model.KickStream
 import com.github.andreyasadchy.xtra.kick.player.KickPlayer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.async
 
 /**
  * Kick home: live streams from api.kick.com/private/v1/livestreams
@@ -106,18 +108,20 @@ class KickHomeFragment : Fragment() {
         followStripAdapter.submitList(follows.map { KickFollowUi(followed = it) })
         stripJob?.cancel()
         stripJob = viewLifecycleOwner.lifecycleScope.launch {
-            val items = follows.map { followed ->
-                kotlinx.coroutines.async {
-                    val channel = try {
-                        api.channel(followed.slug).also {
-                            com.github.andreyasadchy.xtra.kick.follow.KickFollowStore.update(requireContext(), it)
+            val items = kotlinx.coroutines.coroutineScope {
+                follows.map { followed ->
+                    async {
+                        val channel = try {
+                            api.channel(followed.slug).also {
+                                com.github.andreyasadchy.xtra.kick.follow.KickFollowStore.update(requireContext(), it)
+                            }
+                        } catch (e: Exception) {
+                            null
                         }
-                    } catch (e: Exception) {
-                        null
+                        KickFollowUi(followed = followed, channel = channel)
                     }
-                    KickFollowUi(followed = followed, channel = channel)
-                }
-            }.awaitAll()
+                }.awaitAll()
+            }
             followStripAdapter.submitList(
                 items.sortedWith(
                     compareByDescending<KickFollowUi> { it.isLive }
