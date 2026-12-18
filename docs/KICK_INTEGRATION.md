@@ -81,3 +81,20 @@ Unchanged workflow: push `feat/kick-platform`, open the
 `Android` workflow run for that branch, and download the
 `app-release` artifact (`./gradlew assembleRelease` inside the workflow).
 No new secrets are required.
+
+## Follows + chat entry points (update)
+
+- **Follow**: the channel page has a Follow/Following toggle backed by
+  `kick/follow/KickFollowStore.kt` (private prefs file `kick_follows`,
+  separate from Twitch follows, which are untouched). Followed channels
+  appear as a strip at the top of the Kick home streams area (live ones
+  first, with viewer counts) and on the Kick follows screen
+  (`KickFollowedFragment`: live first, Watch button when live, Unfollow).
+  The Twitch FollowPager remains Twitch-only by design.
+- **Chat access**: besides the channel page, every Kick stream card has a
+  chat button that resolves the channel and opens the independent Kick
+  chat. The chat client now completes its session lifecycle on
+  subscribe-refusal/error/disconnect frames and reconnects fresh; a
+  history failure shows a system line instead of a silent empty chat and
+  retries history once live connects. Live protocol verified end-to-end
+  against kick.com on 2026-12-18 (connect → subscribe → ChatMessageEvent).

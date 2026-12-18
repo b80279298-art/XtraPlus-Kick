@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import com.github.andreyasadchy.xtra.R
 import com.github.andreyasadchy.xtra.databinding.FragmentKickChannelBinding
 import com.github.andreyasadchy.xtra.kick.api.KickApi
+import com.github.andreyasadchy.xtra.kick.follow.KickFollowStore
 import com.github.andreyasadchy.xtra.kick.model.KickChannel
 import com.github.andreyasadchy.xtra.kick.player.KickPlayer
 import kotlinx.coroutines.Job
@@ -43,6 +44,7 @@ class KickChannelFragment : Fragment() {
         binding.kickToolbar.title = slug
         binding.kickWatchButton.setOnClickListener { watch() }
         binding.kickChatButton.setOnClickListener { openChat() }
+        binding.kickFollowButton.setOnClickListener { toggleFollow() }
         load(slug)
     }
 
@@ -96,6 +98,7 @@ class KickChannelFragment : Fragment() {
             kickMeta.isVisible = meta.isNotBlank()
             kickBio.text = channel.bio.orEmpty()
             kickBio.isVisible = !channel.bio.isNullOrBlank()
+            bindFollowButton()
             if (KickUi.isTv(requireContext())) {
                 (if (channel.isLive) kickWatchButton else kickChatButton).requestFocus()
             }
@@ -118,6 +121,24 @@ class KickChannelFragment : Fragment() {
                 KickPlayer.Result.Started -> Unit
             }
         }
+    }
+
+    private fun bindFollowButton() {
+        val current = channel ?: return
+        val following = KickFollowStore.isFollowing(requireContext(), current.slug)
+        binding.kickFollowButton.text = getString(if (following) R.string.kick_following else R.string.kick_follow)
+        binding.kickFollowButton.isSelected = following
+    }
+
+    private fun toggleFollow() {
+        val current = channel ?: return
+        val nowFollowing = KickFollowStore.toggle(requireContext(), current)
+        bindFollowButton()
+        Toast.makeText(
+            requireContext(),
+            getString(if (nowFollowing) R.string.kick_now_following else R.string.kick_unfollowed),
+            Toast.LENGTH_SHORT,
+        ).show()
     }
 
     private fun openChat() {

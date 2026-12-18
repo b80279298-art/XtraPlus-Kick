@@ -283,4 +283,7 @@
             app:nullable="true"
             android:defaultValue="@null" />
     </fragment>
+    <fragment
+        android:id="@+id/kickFollowedFragment"
+        android:name="com.github.andreyasadchy.xtra.kick.ui.KickFollowedFragment" />
 </navigation>

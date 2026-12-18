@@ -11,8 +11,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.github.andreyasadchy.xtra.R
 import com.github.andreyasadchy.xtra.databinding.ItemKickCategoryBinding
 import com.github.andreyasadchy.xtra.databinding.ItemKickChatMessageBinding
+import com.github.andreyasadchy.xtra.databinding.ItemKickFollowAvatarBinding
+import com.github.andreyasadchy.xtra.databinding.ItemKickFollowedBinding
 import com.github.andreyasadchy.xtra.databinding.ItemKickStreamBinding
+import com.github.andreyasadchy.xtra.kick.follow.KickFollowedChannel
 import com.github.andreyasadchy.xtra.kick.model.KickCategory
+import com.github.andreyasadchy.xtra.kick.model.KickChannel
 import com.github.andreyasadchy.xtra.kick.model.KickChatMessage
 import com.github.andreyasadchy.xtra.kick.model.KickStream
 
@@ -28,6 +32,7 @@ object KickGrid {
 
 class KickStreamAdapter(
     private val onClick: (KickStream) -> Unit,
+    private val onChatClick: ((KickStream) -> Unit)? = null,
 ) : ListAdapter<KickStream, KickStreamAdapter.ViewHolder>(Diff) {
 
     object Diff : DiffUtil.ItemCallback<KickStream>() {
@@ -51,6 +56,8 @@ class KickStreamAdapter(
                 kickLiveBadge.isVisible = item.isLive
                 kickViewers.isVisible = item.isLive && item.viewers > 0
                 root.setOnClickListener { onClick(item) }
+                kickChatButton.isVisible = onChatClick != null
+                kickChatButton.setOnClickListener { onChatClick?.invoke(item) }
             }
         }
     }
@@ -152,6 +159,96 @@ class KickChatAdapter : ListAdapter<KickChatMessage, KickChatAdapter.ViewHolder>
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return ViewHolder(ItemKickChatMessageBinding.inflate(inflater, parent, false))
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(getItem(position))
+}
+
+/** One followed channel as shown in the home strip / followed screen. */
+data class KickFollowUi(
+    val followed: KickFollowedChannel,
+    val channel: KickChannel? = null,
+) {
+    val slug: String get() = followed.slug
+    val isLive: Boolean get() = channel?.isLive == true
+}
+
+/** Horizontal strip of followed channels on the Kick home (live ones first, with viewers). */
+class KickFollowStripAdapter(
+    private val onClick: (KickFollowUi) -> Unit,
+) : ListAdapter<KickFollowUi, KickFollowStripAdapter.ViewHolder>(Diff) {
+
+    object Diff : DiffUtil.ItemCallback<KickFollowUi>() {
+        override fun areItemsTheSame(oldItem: KickFollowUi, newItem: KickFollowUi) = oldItem.slug == newItem.slug
+        override fun areContentsTheSame(oldItem: KickFollowUi, newItem: KickFollowUi) = oldItem == newItem
+    }
+
+    inner class ViewHolder(private val binding: ItemKickFollowAvatarBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(item: KickFollowUi) {
+            with(binding) {
+                KickUi.loadCircleImage(kickFollowAvatar, item.channel?.avatarUrl ?: item.followed.avatarUrl)
+                kickFollowName.text = item.channel?.username ?: item.followed.username
+                if (item.isLive) {
+                    kickFollowLive.isVisible = true
+                    kickFollowLive.text = "${kickFollowLive.context.getString(R.string.kick_live)} · ${
+                        KickUi.formatViewers(item.channel!!.viewers)
+                    }"
+                } else {
+                    kickFollowLive.isVisible = false
+                }
+                root.setOnClickListener { onClick(item) }
+            }
+        }
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        return ViewHolder(ItemKickFollowAvatarBinding.inflate(inflater, parent, false))
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(getItem(position))
+}
+
+/** Full list on the Kick follows screen: channel page on tap, Watch when live, Unfollow button. */
+class KickFollowedAdapter(
+    private val onOpen: (KickFollowUi) -> Unit,
+    private val onWatch: (KickChannel) -> Unit,
+    private val onUnfollow: (KickFollowedChannel) -> Unit,
+) : ListAdapter<KickFollowUi, KickFollowedAdapter.ViewHolder>(Diff) {
+
+    object Diff : DiffUtil.ItemCallback<KickFollowUi>() {
+        override fun areItemsTheSame(oldItem: KickFollowUi, newItem: KickFollowUi) = oldItem.slug == newItem.slug
+        override fun areContentsTheSame(oldItem: KickFollowUi, newItem: KickFollowUi) = oldItem == newItem
+    }
+
+    inner class ViewHolder(private val binding: ItemKickFollowedBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(item: KickFollowUi) {
+            with(binding) {
+                KickUi.loadCircleImage(kickFollowedAvatar, item.channel?.avatarUrl ?: item.followed.avatarUrl)
+                kickFollowedName.text = item.channel?.username ?: item.followed.username
+                val channel = item.channel
+                kickFollowedStatus.text = when {
+                    channel == null -> root.context.getString(R.string.kick_loading_error)
+                    channel.isLive -> "${root.context.getString(R.string.kick_live)} · ${
+                        KickUi.formatViewers(channel.viewers)
+                    } ${root.context.getString(R.string.kick_viewers_suffix)}"
+                    else -> root.context.getString(R.string.kick_offline)
+                }
+                kickFollowedWatch.isVisible = channel?.isLive == true
+                kickFollowedWatch.setOnClickListener { channel?.let(onWatch) }
+                kickFollowedUnfollow.setOnClickListener { onUnfollow(item.followed) }
+                root.setOnClickListener { onOpen(item) }
+            }
+        }
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        return ViewHolder(ItemKickFollowedBinding.inflate(inflater, parent, false))
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(getItem(position))

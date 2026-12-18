@@ -1623,4 +1623,13 @@
     <string name="kick_session_dialog_hint">Cole o token da sua sessão web da Kick (valor do cookie session_token do seu navegador). Ele fica só neste dispositivo, para enviar mensagens como você, e nunca é compartilhado com os recursos da Twitch.</string>
     <string name="kick_channel_not_found">Canal não encontrado</string>
     <string name="kick_opening_stream">Abrindo transmissão…</string>
+    <string name="kick_follow">Seguir</string>
+    <string name="kick_following">Seguindo</string>
+    <string name="kick_now_following">Seguindo na Kick</string>
+    <string name="kick_unfollow">Deixar de seguir</string>
+    <string name="kick_unfollowed">Deixou de seguir</string>
+    <string name="kick_followed_title">Seguindo (Kick)</string>
+    <string name="kick_followed_button">Seguidos</string>
+    <string name="kick_followed_empty">Você ainda não segue nenhum canal da Kick. Abra um canal e toque em Seguir.</string>
+    <string name="kick_chat_history_unavailable">Histórico indisponível — mostrando só mensagens ao vivo.</string>
 </resources>

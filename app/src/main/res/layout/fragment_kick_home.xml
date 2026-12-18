@@ -38,6 +38,41 @@
             android:layout_weight="1"
             android:focusable="true"
             android:text="@string/kick_categories" />
+
+        <Button
+            android:id="@+id/kickFollowedButton"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:focusable="true"
+            android:text="@string/kick_followed_button" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/kickFollowedSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp"
+            android:text="@string/kick_followed_title"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/kickFollowedStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:padding="4dp" />
     </LinearLayout>
 
     <FrameLayout

@@ -30,7 +30,17 @@ class KickHomeFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val api = KickApi()
-    private val adapter = KickStreamAdapter { stream -> openStream(stream) }
+    private val adapter = KickStreamAdapter(
+        onClick = { stream -> openStream(stream) },
+        onChatClick = { stream -> KickNav.openChat(this, api, stream.slug) },
+    )
+    private val followStripAdapter = KickFollowStripAdapter { item ->
+        findNavController().navigate(
+            R.id.kickChannelFragment,
+            androidx.core.os.bundleOf(KickChannelFragment.KEY_SLUG to item.slug),
+        )
+    }
+    private var stripJob: Job? = null
     private var nextCursor: String? = null
     private var loading = false
     private var loadJob: Job? = null
@@ -60,10 +70,61 @@ class KickHomeFragment : Fragment() {
             kickCategoriesButton.setOnClickListener {
                 findNavController().navigate(R.id.kickCategoriesFragment)
             }
+            kickFollowedButton.setOnClickListener {
+                findNavController().navigate(R.id.kickFollowedFragment)
+            }
+            kickFollowedStrip.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(
+                requireContext(), androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL, false,
+            )
+            kickFollowedStrip.adapter = followStripAdapter
             kickRetryButton.setOnClickListener { refresh() }
-            kickRefresh.setOnRefreshListener { refresh() }
+            kickRefresh.setOnRefreshListener {
+                refresh()
+                loadFollowStrip()
+            }
         }
         refresh()
+        loadFollowStrip()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadFollowStrip()
+    }
+
+    /** Followed Kick channels on top of the streams area (live first). */
+    private fun loadFollowStrip() {
+        val follows = com.github.andreyasadchy.xtra.kick.follow.KickFollowStore.all(requireContext())
+        val bindingRef = _binding ?: return
+        if (follows.isEmpty()) {
+            bindingRef.kickFollowedSection.isVisible = false
+            followStripAdapter.submitList(emptyList())
+            return
+        }
+        bindingRef.kickFollowedSection.isVisible = true
+        // Instant cached row first, then live state.
+        followStripAdapter.submitList(follows.map { KickFollowUi(followed = it) })
+        stripJob?.cancel()
+        stripJob = viewLifecycleOwner.lifecycleScope.launch {
+            val items = follows.map { followed ->
+                kotlinx.coroutines.async {
+                    val channel = try {
+                        api.channel(followed.slug).also {
+                            com.github.andreyasadchy.xtra.kick.follow.KickFollowStore.update(requireContext(), it)
+                        }
+                    } catch (e: Exception) {
+                        null
+                    }
+                    KickFollowUi(followed = followed, channel = channel)
+                }
+            }.awaitAll()
+            followStripAdapter.submitList(
+                items.sortedWith(
+                    compareByDescending<KickFollowUi> { it.isLive }
+                        .thenBy { (it.channel?.username ?: it.followed.username).lowercase() },
+                ),
+            )
+        }
     }
 
     private fun refresh() {
@@ -122,6 +183,7 @@ class KickHomeFragment : Fragment() {
 
     override fun onDestroyView() {
         loadJob?.cancel()
+        stripJob?.cancel()
         _binding = null
         super.onDestroyView()
     }

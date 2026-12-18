@@ -60,6 +60,19 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="12.3k viewers" />
 
+        <ImageButton
+            android:id="@+id/kickChatButton"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_margin="8dp"
+            android:background="@drawable/kick_viewers_badge"
+            android:contentDescription="@string/kick_open_chat"
+            android:focusable="true"
+            android:padding="7dp"
+            android:src="@drawable/kick_chat_ic"
+            app:layout_constraintBottom_toBottomOf="@id/kickThumbnail"
+            app:layout_constraintEnd_toEndOf="parent" />
+
         <ImageView
             android:id="@+id/kickAvatar"
             android:layout_width="40dp"

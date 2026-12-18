@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/kickFollowItem"
+    android:layout_width="78dp"
+    android:layout_height="wrap_content"
+    android:focusable="true"
+    android:foreground="@drawable/kick_card_focus"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <ImageView
+        android:id="@+id/kickFollowAvatar"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:contentDescription="@null" />
+
+    <TextView
+        android:id="@+id/kickFollowName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="?android:textColorPrimary"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        tools:text="xQc" />
+
+    <TextView
+        android:id="@+id/kickFollowLive"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textColor="#53FC18"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:text="AO VIVO · 12K"
+        tools:visibility="visible" />
+
+</LinearLayout>

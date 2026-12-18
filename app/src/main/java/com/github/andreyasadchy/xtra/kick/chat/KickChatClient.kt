@@ -105,7 +105,7 @@ class KickChatClient(
             delay(2_000L); return
         }
 
-        val subscribed = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val sessionEnd = kotlinx.coroutines.CompletableDeferred<Unit>()
         var refreshJob: Job? = null
 
         val listener = object : WebSocketListener() {
@@ -114,7 +114,7 @@ class KickChatClient(
                     put("id", 1)
                     put("connect", buildJsonObject {
                         put("token", token)
-                        put("name", "android")
+                        put("name", "js")
                     })
                 }.toString()
                 webSocket.send(frame)
@@ -134,7 +134,7 @@ class KickChatClient(
                     } catch (e: Exception) {
                         continue
                     }
-                    handleFrame(webSocket, obj, chatroomId, subscribed, onRefresh = {
+                    handleFrame(webSocket, obj, chatroomId, sessionEnd, onRefresh = {
                         refreshJob?.cancel()
                         refreshJob = scope.launch { refreshLoop(clientId, webSocket, this@KickChatClient) }
                     })
@@ -142,11 +142,11 @@ class KickChatClient(
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                subscribed.complete(Unit)
+                sessionEnd.complete(Unit)
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                subscribed.complete(Unit)
+                sessionEnd.complete(Unit)
             }
         }
 
@@ -158,7 +158,7 @@ class KickChatClient(
         val ws = client.newWebSocket(request, listener)
         socket = ws
         try {
-            subscribed.await()
+            sessionEnd.await()
         } finally {
             refreshJob?.cancel()
             ws.cancel()
@@ -170,7 +170,7 @@ class KickChatClient(
         webSocket: WebSocket,
         obj: JsonObject,
         chatroomId: Int,
-        subscribed: kotlinx.coroutines.CompletableDeferred<Unit>,
+        sessionEnd: kotlinx.coroutines.CompletableDeferred<Unit>,
         onRefresh: () -> Unit,
     ) {
         val id = obj["id"]?.jsonPrimitive?.intOrNull
@@ -188,10 +188,21 @@ class KickChatClient(
             obj.containsKey("subscribe") -> {
                 if (obj["subscribe"]?.let { it is JsonObject } == true && obj["error"] == null) {
                     onState(State.Connected)
+                } else {
+                    // refused subscribe: end this session so the reconnect loop retries fresh
+                    sessionEnd.complete(Unit)
                 }
+            }
+            obj.containsKey("error") -> {
+                // refused connect/refresh (e.g. expired token): retry with a fresh session
+                sessionEnd.complete(Unit)
             }
             obj.containsKey("push") -> {
                 val push = obj["push"]?.jsonObject ?: return
+                if (push.containsKey("disconnect")) {
+                    sessionEnd.complete(Unit)
+                    return
+                }
                 val pub = push["pub"]?.jsonObject
                 val data = pub?.get("data")?.jsonObject
                 val event = data?.get("event")?.jsonPrimitive?.contentOrNull2()

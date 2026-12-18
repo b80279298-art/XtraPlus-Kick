@@ -41,6 +41,8 @@ class KickChatFragment : Fragment() {
     private var historyJob: Job? = null
     private var channelId: Int = 0
     private var chatroomId: Int = 0
+    private var historyLoaded = false
+    private var historyErrorShown = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentKickChatBinding.inflate(inflater, container, false)
@@ -94,9 +96,16 @@ class KickChatFragment : Fragment() {
                 val combined = (history.filter { h -> adapter.currentList.none { it.id == h.id } } +
                     adapter.currentList).distinctBy { it.id }
                 adapter.submitList(combined)
+                historyLoaded = true
                 scrollToEnd()
             } catch (e: Exception) {
-                // Live feed below still works; history is best-effort.
+                // Live feed may still work; show it instead of a silent empty chat.
+                if (!historyErrorShown) {
+                    historyErrorShown = true
+                    adapter.submitList(
+                        adapter.currentList + KickChatMessage.system(getString(R.string.kick_chat_history_unavailable)),
+                    )
+                }
             } finally {
                 binding.kickProgress.isVisible = false
             }
@@ -115,6 +124,7 @@ class KickChatFragment : Fragment() {
             },
             onState = { state ->
                 viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
+                    if (state == KickChatClient.State.Connected && !historyLoaded) loadHistory()
                     binding.kickStatus.text = when (state) {
                         KickChatClient.State.Connecting -> getString(R.string.kick_chat_connecting)
                         KickChatClient.State.Connected -> getString(R.string.kick_chat_live)

@@ -17,6 +17,10 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.github.andreyasadchy.xtra.kick.model.KickChatMessage
 import java.util.Locale
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
+import com.github.andreyasadchy.xtra.kick.api.KickApi
 
 /** Small Kick UI helpers shared by the Kick screens (existing Coil loader, same as the rest of the app). */
 object KickUi {
@@ -127,3 +131,31 @@ private fun transparentPlaceholder(sizePx: Int): Drawable =
     android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT).apply {
         setBounds(0, 0, sizePx, sizePx)
     }
+
+/** Shared Kick navigation helpers. */
+object KickNav {
+
+    /** Resolves the channel (numeric ids) and opens its independent Kick chat. */
+    fun openChat(fragment: androidx.fragment.app.Fragment, api: KickApi, slug: String) {
+        val context = fragment.requireContext()
+        fragment.viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val channel = api.channel(slug)
+                fragment.findNavController().navigate(
+                    com.github.andreyasadchy.xtra.R.id.kickChatFragment,
+                    androidx.core.os.bundleOf(
+                        KickChannelFragment.KEY_CHANNEL_ID to channel.id,
+                        KickChannelFragment.KEY_CHATROOM_ID to channel.chatroomId,
+                        KickChannelFragment.KEY_SLUG to channel.slug,
+                    ),
+                )
+            } catch (e: Exception) {
+                android.widget.Toast.makeText(
+                    context,
+                    e.message ?: context.getString(com.github.andreyasadchy.xtra.R.string.kick_loading_error),
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+}

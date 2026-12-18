@@ -141,6 +141,15 @@
                         android:focusable="true"
                         android:text="@string/kick_open_chat" />
                 </LinearLayout>
+
+                <Button
+                    android:id="@+id/kickFollowButton"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:focusable="true"
+                    android:text="@string/kick_follow" />
             </LinearLayout>
         </ScrollView>
 

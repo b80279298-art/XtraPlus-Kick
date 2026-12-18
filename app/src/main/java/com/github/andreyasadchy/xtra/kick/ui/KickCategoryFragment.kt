@@ -29,7 +29,10 @@ class KickCategoryFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val api = KickApi()
-    private val adapter = KickStreamAdapter { stream -> openStream(stream) }
+    private val adapter = KickStreamAdapter(
+        onClick = { stream -> openStream(stream) },
+        onChatClick = { stream -> KickNav.openChat(this, api, stream.slug) },
+    )
     private var loadJob: Job? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {

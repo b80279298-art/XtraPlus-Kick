@@ -33,7 +33,10 @@ class KickSearchFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val api = KickApi()
-    private val adapter = KickStreamAdapter { stream -> openChannel(stream.slug) }
+    private val adapter = KickStreamAdapter(
+        onClick = { stream -> openChannel(stream.slug) },
+        onChatClick = { stream -> KickNav.openChat(this, api, stream.slug) },
+    )
     private var searchJob: Job? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
