@@ -1684,4 +1684,15 @@
     <string name="kick_recovery_persistent">Persistent (6 retries)</string>
     <string name="kick_playback_applies">Applied the next time a Kick stream starts.</string>
     <string name="kick_restore_defaults">Restore default settings</string>
+    <string name="virtual_remote_up">Up</string>
+    <string name="virtual_remote_down">Down</string>
+    <string name="virtual_remote_left">Left</string>
+    <string name="virtual_remote_right">Right</string>
+    <string name="virtual_remote_ok">OK</string>
+    <string name="virtual_remote_back">Back</string>
+    <string name="virtual_remote_settings">Virtual remote</string>
+    <string name="virtual_remote_enabled">Show on touch</string>
+    <string name="virtual_remote_enabled_summary">Floating remote for touchscreen TVs, hidden until the screen is touched.</string>
+    <string name="virtual_remote_opacity">Opacity</string>
+    <string name="virtual_remote_timeout">Hide after (seconds)</string>
 </resources>

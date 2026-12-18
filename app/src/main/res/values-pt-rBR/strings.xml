@@ -1663,4 +1663,15 @@
     <string name="kick_recovery_persistent">Persistente (6 tentativas)</string>
     <string name="kick_playback_applies">Aplicado na próxima transmissão da Kick que iniciar.</string>
     <string name="kick_restore_defaults">Restaurar configurações padrão</string>
+    <string name="virtual_remote_up">Cima</string>
+    <string name="virtual_remote_down">Baixo</string>
+    <string name="virtual_remote_left">Esquerda</string>
+    <string name="virtual_remote_right">Direita</string>
+    <string name="virtual_remote_ok">OK</string>
+    <string name="virtual_remote_back">Voltar</string>
+    <string name="virtual_remote_settings">Controle virtual</string>
+    <string name="virtual_remote_enabled">Mostrar ao tocar</string>
+    <string name="virtual_remote_enabled_summary">Controle flutuante para TVs com touchscreen, oculto até tocar na tela.</string>
+    <string name="virtual_remote_opacity">Opacidade</string>
+    <string name="virtual_remote_timeout">Ocultar após (segundos)</string>
 </resources>
