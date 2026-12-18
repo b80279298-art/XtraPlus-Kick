@@ -4613,6 +4613,8 @@ class MainActivity : AppCompatActivity() {
             if (isTv) {
                 menu.add(Menu.NONE, R.id.searchPagerFragment, Menu.NONE, R.string.search).setIcon(R.drawable.baseline_search_black_24)
                 menu.add(Menu.NONE, R.id.tvHomeFragment, Menu.NONE, R.string.tv_home).setIcon(R.drawable.baseline_home_black_24)
+                // Kick (additive): independent section, Twitch entries unchanged
+                menu.add(Menu.NONE, R.id.kickHomeFragment, Menu.NONE, R.string.kick_title).setIcon(R.drawable.kick_ic)
             }
             if (isTv || tabList.any { it.split(':')[2] != "0" }) {
                 tabList.forEach {
@@ -4642,6 +4644,10 @@ class MainActivity : AppCompatActivity() {
                 }
             } else {
                 binding.navBarContainer.visibility = View.GONE
+            }
+            if (!isTv) {
+                // Kick (additive): independent section, Twitch tabs unchanged
+                menu.add(Menu.NONE, R.id.kickHomeFragment, Menu.NONE, R.string.kick_title).setIcon(R.drawable.kick_ic)
             }
             if (isTv && prefs.getBoolean(C.UI_FOLLOW_PAGER, true)) {
                 val extras = prefs.getStringSet(C.TV_MENU_EXTRAS, null).orEmpty()

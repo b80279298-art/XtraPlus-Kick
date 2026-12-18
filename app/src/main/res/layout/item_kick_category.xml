@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/kickCategoryCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="6dp"
+    android:focusable="true"
+    android:foreground="@drawable/kick_card_focus"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <ImageView
+            android:id="@+id/kickCategoryImage"
+            android:layout_width="match_parent"
+            android:layout_height="110dp"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            tools:src="@android:color/darker_gray" />
+
+        <TextView
+            android:id="@+id/kickCategoryName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginRight="10dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?android:textColorPrimary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="Just Chatting" />
+
+        <TextView
+            android:id="@+id/kickCategoryViewers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:layout_marginBottom="10dp"
+            android:layout_marginRight="10dp"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="12sp"
+            tools:text="352K viewers" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
