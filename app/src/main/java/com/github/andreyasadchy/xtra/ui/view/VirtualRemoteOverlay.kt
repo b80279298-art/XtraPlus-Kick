@@ -175,7 +175,9 @@ class VirtualRemoteOverlay(private val activity: Activity) : FrameLayout(activit
      */
     private fun sendKey(keyCode: Int) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            activity.onBackPressedDispatcher.onBackPressed()
+            val owner = activity as? androidx.activity.OnBackPressedDispatcherOwner
+            if (owner != null) owner.onBackPressedDispatcher.onBackPressed()
+            else @Suppress("DEPRECATION") activity.onBackPressed()
             return
         }
         // decorView is the same entry point real remote keys use (views, then the activity)
