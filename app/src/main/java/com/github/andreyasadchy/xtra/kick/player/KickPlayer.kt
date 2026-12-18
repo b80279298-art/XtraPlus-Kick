@@ -24,8 +24,9 @@ import kotlinx.serialization.json.encodeToJsonElement
  * fullscreen used for Twitch. Kick only has to resolve a fresh playback URL,
  * parse its master playlist into VideoQuality entries, and call that path.
  *
- * The Video.channelId is prefixed "kick:" so saved playback state can never be
- * confused with a Twitch channel, and no Twitch token/session is involved.
+ * The Video.channelId is a KickPlaybackKey ("kick:<id>:<chatroomId>:<slug>") so
+ * saved playback state can never be confused with a Twitch channel, no Twitch
+ * token/session is involved, and the player can reopen the Kick live chat.
  */
 object KickPlayer {
 
@@ -62,7 +63,7 @@ object KickPlayer {
     /** Builds the generic Video handed to the existing player (pure; unit-tested). */
     fun videoFor(channel: KickChannel): Video = Video(
         id = null,
-        channelId = "kick:${channel.id}",
+        channelId = KickPlaybackKey.of(channel),
         // No Twitch login: the Twitch chat/profile machinery must stay out of Kick playback.
         channelLogin = null,
         channelName = channel.username,

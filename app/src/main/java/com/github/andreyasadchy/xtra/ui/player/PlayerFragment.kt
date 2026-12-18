@@ -67,6 +67,7 @@ import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -80,6 +81,8 @@ import com.github.andreyasadchy.xtra.BuildConfig
 import com.github.andreyasadchy.xtra.R
 import com.github.andreyasadchy.xtra.cast.CastManager
 import com.github.andreyasadchy.xtra.databinding.FragmentPlayerBinding
+import com.github.andreyasadchy.xtra.kick.player.KickPlaybackKey
+import com.github.andreyasadchy.xtra.kick.ui.KickChatFragment
 import com.google.android.gms.cast.framework.CastButtonFactory
 import com.github.andreyasadchy.xtra.model.VideoQuality
 import com.github.andreyasadchy.xtra.model.ui.Stream
@@ -1953,40 +1956,48 @@ abstract class PlayerFragment : BaseNetworkFragment(), RadioButtonDialogFragment
                 if (fragment != null) {
                     childFragmentManager.beginTransaction().replace(R.id.chatFragmentContainer, fragment).commit()
                 }
-                chatFragment = fragment
+                chatFragment = fragment as? ChatFragment
             }
         }
     }
 
-    private fun createChatFragmentForCurrentPlayback(): ChatFragment? = when (playbackService?.type) {
-        BasePlaybackService.STREAM -> ChatFragment.newInstance(
-            playbackService?.channelId,
-            playbackService?.channelLogin,
-            playbackService?.channelName,
-            playbackService?.streamId,
-        )
-        BasePlaybackService.VIDEO -> ChatFragment.newInstance(
-            playbackService?.channelId,
-            playbackService?.channelLogin,
-            // a live watched back in time: the chat of the VOD being recorded
-            playbackService?.videoId ?: (activity as? MainActivity)?.takeIf { it.dvrStream != null }?.dvrChatVideoId,
-            playbackService?.createdAt,
-            0,
-        )
-        BasePlaybackService.CLIP -> ChatFragment.newInstance(
-            playbackService?.channelId,
-            playbackService?.channelLogin,
-            playbackService?.videoId,
-            playbackService?.videoCreatedAt,
-            playbackService?.videoOffsetSeconds.takeIf { it != -1 },
-        )
-        BasePlaybackService.OFFLINE_VIDEO -> ChatFragment.newLocalInstance(
-            playbackService?.channelId,
-            playbackService?.channelLogin,
-            playbackService?.videoCreatedAt ?: playbackService?.createdAt?.takeIf { playbackService?.clipId == null },
-            playbackService?.chatUrl,
-        )
-        else -> null
+    private fun createChatFragmentForCurrentPlayback(): Fragment? {
+        // Kick plays through the generic video path, which has no Twitch chat:
+        // embed the Kick live chat instead of the Twitch replay fragment.
+        val kick = KickPlaybackKey.parse(playbackService?.channelId)
+        if (kick != null) {
+            return KickChatFragment.newInstance(kick.channelId, kick.chatroomId, kick.slug, embedded = true)
+        }
+        return when (playbackService?.type) {
+            BasePlaybackService.STREAM -> ChatFragment.newInstance(
+                playbackService?.channelId,
+                playbackService?.channelLogin,
+                playbackService?.channelName,
+                playbackService?.streamId,
+            )
+            BasePlaybackService.VIDEO -> ChatFragment.newInstance(
+                playbackService?.channelId,
+                playbackService?.channelLogin,
+                // a live watched back in time: the chat of the VOD being recorded
+                playbackService?.videoId ?: (activity as? MainActivity)?.takeIf { it.dvrStream != null }?.dvrChatVideoId,
+                playbackService?.createdAt,
+                0,
+            )
+            BasePlaybackService.CLIP -> ChatFragment.newInstance(
+                playbackService?.channelId,
+                playbackService?.channelLogin,
+                playbackService?.videoId,
+                playbackService?.videoCreatedAt,
+                playbackService?.videoOffsetSeconds.takeIf { it != -1 },
+            )
+            BasePlaybackService.OFFLINE_VIDEO -> ChatFragment.newLocalInstance(
+                playbackService?.channelId,
+                playbackService?.channelLogin,
+                playbackService?.videoCreatedAt ?: playbackService?.createdAt?.takeIf { playbackService?.clipId == null },
+                playbackService?.chatUrl,
+            )
+            else -> null
+        }
     }
 
     fun restartTvChat() {
@@ -1996,13 +2007,14 @@ abstract class PlayerFragment : BaseNetworkFragment(), RadioButtonDialogFragment
         childFragmentManager.beginTransaction()
             .replace(R.id.chatFragmentContainer, fragment)
             .commitAllowingStateLoss()
-        chatFragment = fragment
+        val chat = fragment as? ChatFragment
+        chatFragment = chat
         binding.root.post {
-            if (chatFragment === fragment && fragment.isAdded) {
-                if (playbackService?.type != BasePlaybackService.STREAM) {
-                    fragment.startReplayChatLoad()
+            if (chatFragment === chat && fragment.isAdded) {
+                if (chat != null && playbackService?.type != BasePlaybackService.STREAM) {
+                    chat.startReplayChatLoad()
                 }
-                fragment.onChatShown()
+                chat?.onChatShown()
             }
         }
         showTvPlayerOsd(getString(R.string.tv_chat_restarted), R.drawable.tv_ic_refresh)

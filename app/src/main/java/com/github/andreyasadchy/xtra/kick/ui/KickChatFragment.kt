@@ -8,6 +8,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -41,6 +42,7 @@ class KickChatFragment : Fragment() {
     private var historyJob: Job? = null
     private var channelId: Int = 0
     private var chatroomId: Int = 0
+    private var slug: String = ""
     private var historyLoaded = false
     private var historyErrorShown = false
 
@@ -53,9 +55,11 @@ class KickChatFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         channelId = arguments?.getInt(KickChannelFragment.KEY_CHANNEL_ID) ?: 0
         chatroomId = arguments?.getInt(KickChannelFragment.KEY_CHATROOM_ID) ?: channelId
-        val slug = arguments?.getString(KickChannelFragment.KEY_SLUG).orEmpty()
+        slug = arguments?.getString(KickChannelFragment.KEY_SLUG).orEmpty()
+        val embedded = arguments?.getBoolean(KEY_EMBEDDED) == true
 
         with(binding) {
+            kickToolbar.isVisible = !embedded
             kickToolbar.title = slug.ifBlank { getString(R.string.kick_open_chat) }
             kickToolbar.setNavigationOnClickListener { findNavController().navigateUp() }
             kickMessages.layoutManager = LinearLayoutManager(requireContext()).apply {
@@ -76,7 +80,28 @@ class KickChatFragment : Fragment() {
             updateSessionHint()
         }
         loadHistory()
-        connectLive()
+        resolveChatroomAndConnect()
+    }
+
+    /**
+     * The player only knows the numeric channel id, so the chatroom id is
+     * resolved from the slug when it was not passed (same channel payload the
+     * channel page uses). Falls back to the channel id, like the standalone chat.
+     */
+    private fun resolveChatroomAndConnect() {
+        if (channelId == 0) return
+        if (chatroomId != 0 || slug.isBlank()) {
+            connectLive()
+            return
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                chatroomId = api.channel(slug).chatroomId
+            } catch (e: Exception) {
+                chatroomId = channelId
+            }
+            connectLive()
+        }
     }
 
     private fun updateSessionHint() {
@@ -114,6 +139,7 @@ class KickChatFragment : Fragment() {
 
     private fun connectLive() {
         if (channelId == 0) return
+        if (chatroomId == 0) chatroomId = channelId
         val client = KickChatClient(
             onMessage = { message ->
                 viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
@@ -189,5 +215,20 @@ class KickChatFragment : Fragment() {
         chatClient = null
         _binding = null
         super.onDestroyView()
+    }
+
+    companion object {
+        /** Embedded in the player's chat panel: no toolbar, its own back navigation is not used. */
+        const val KEY_EMBEDDED = "embedded"
+
+        fun newInstance(channelId: Int, chatroomId: Int, slug: String, embedded: Boolean = false): KickChatFragment =
+            KickChatFragment().apply {
+                arguments = bundleOf(
+                    KickChannelFragment.KEY_CHANNEL_ID to channelId,
+                    KickChannelFragment.KEY_CHATROOM_ID to chatroomId,
+                    KickChannelFragment.KEY_SLUG to slug,
+                    KEY_EMBEDDED to embedded,
+                )
+            }
     }
 }

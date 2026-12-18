@@ -26,7 +26,9 @@ parses the master playlist into the existing `VideoQuality` model
 `chunked`, `720p60`, …) and calls that path. Result: the same
 `ExoPlayerFragment`, controls, quality dialog, fullscreen, PiP,
 background-service playback and Android TV behaviour as Twitch — with
-`channelId = "kick:<id>"` and no Twitch login/token involved.
+`channelId = "kick:<id>:<chatroomId>:<slug>"` (`KickPlaybackKey`, survives
+saved-state restore) and no Twitch login/token involved. The player's chat panel
+opens the Kick live chat for that key instead of the Twitch chat fragment.
 
 ## Kick endpoints used (all probed live, 2026-12-17)
 
