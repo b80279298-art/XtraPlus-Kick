@@ -1641,7 +1641,7 @@
     <string name="kick_session_required">Reading works without an account. To send messages, save your own Kick session below.</string>
     <string name="kick_session_setup">Kick session…</string>
     <string name="kick_session_dialog_title">Kick session</string>
-    <string name="kick_session_dialog_hint">Paste your own Kick web session token (your browser's session_token cookie value). It is stored only on this device to send chat messages as you, and is never shared with Twitch features.</string>
+    <string name="kick_session_dialog_hint">Paste your own Kick web session token (your browser\'s session_token cookie value). It is stored only on this device to send chat messages as you, and is never shared with Twitch features.</string>
     <string name="kick_channel_not_found">Channel not found</string>
     <string name="kick_opening_stream">Opening stream…</string>
 </resources>
